@@ -1,34 +1,55 @@
 import { fraction } from './utils.js'
 
+export const FuelBedParams = [
+    {key: 'fuelModel', type: 'FuelModel', init: null, desc: 'Reference to a FuelModel'},
+    {key: 'curedHerb', type: 'fuelCuring', init: 0, desc: 'Cured herbaceous fuel fraction'},
+]
+
 export const FuelBedProps = [
-    {key: 'fuelModel', type: 'object', init: null, desc: 'Reference to a FuelModel'},
-    {key: 'depth', type: 'fuelDepth', init: 1, desc: ''},
-    {key: 'deadMext', type: 'fuelMoisture', init: 0.15, desc: ''},
+    {key: 'fuelModel', type: 'FuelModel', init: null, desc: 'Reference to a FuelModel'},
+    {key: 'depth', type: 'fuelDepth', init: 1, desc: 'Fuel bed depth'},
+    {key: 'deadMext', type: 'fuelMois', init: 0.15, desc: 'Dead fuel moisture content of extinctyion'},
     {key: 'dead', type: 'FuelBedLife', init: {}, desc: 'Reference to the dead category FuelBedLife'},
     {key: 'live', type: 'FuelBedLife', init: {}, desc: 'Reference to the live category FuelBedLife'},
-    {key: 'savr', type: 'fuelSavr', init: 0, desc: ''},
-    {key: 'packingRatio', type: 'ratio', init: 0, desc: ''},
-    {key: 'propagatingFluxRatio', type: 'ratio', init: 0, desc: ''},
-    {key: 'liveMextFactor', type: 'factor', init: 0, desc: ''},
-    {key: 'bulkDensity', type: 'bulkDensity', init: 0, desc: ''},
-    {key: 'residenceTime', type: 'fireTime', init: 0, desc: ''},
-    {key: 'slopeK', type: 'factor', init: 0, desc: ''},
-    {key: 'windB', type: 'factor', init: 0, desc: ''},
-    {key: 'windI', type: 'factor', init: 0, desc: ''},
-    {key: 'windK', type: 'factor', init: 0, desc: ''},
-    {key: 'midflameWsrf', type: 'factor', init: 0, desc: ''},
-    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: ''},
-    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: ''},
-    {key: 'volume', type: 'fuelVolume', init: 0, desc: ''},
-    {key: 'packingRatioFraction', type: 'ratio', init: 0, desc: ''},
-    {key: 'packingRatioOpt', type: 'ratio', init: 0, desc: ''},
-    {key: 'reactionVelocityExp', type: 'factor', init: 0, desc: ''},
-    {key: 'reactionVelocityMax', type: 'reactionVelocity', init: 0, desc: ''},
-    {key: 'reactionVelocityOpt', type: 'reactionVelocity', init: 0, desc: ''},
-    {key: 'savr15', type: 'factor', init: 0, desc: ''},
-    {key: 'windC', type: 'factor', init: 0, desc: ''},
-    {key: 'windE', type: 'factor', init: 0, desc: ''},
+    {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Fuel surface area-to=volume ratio'},
+    {key: 'packingRatio', type: 'ratio', init: 0, desc: 'Volume of fuel per unit volume of fuel bed'},
+    {key: 'propagatingFluxRatio', type: 'fireFluxRatio', init: 0, desc: 'ratio of propagating flux to reaction intensity'},
+    {key: 'liveMextFactor', type: 'factor', init: 0, desc: 'Live category moisture content of extinction factor'},
+    {key: 'bulkDensity', type: 'fuelBulk', init: 0, desc: 'Ovendry fuel load per unit volume of fuel bed'},
+    {key: 'residenceTime', type: 'fireTime', init: 0, desc: 'Fire residence time'},
+    {key: 'slopeK', type: 'factor', init: 0, desc: 'Slope factor "K"'},
+    {key: 'windB', type: 'factor', init: 0, desc: 'Wind factor "B"'},
+    {key: 'windI', type: 'factor', init: 0, desc: 'Wind factor "I"'},
+    {key: 'windK', type: 'factor', init: 0, desc: 'Wind factor "K"'},
+    {key: 'midflameWsrf', type: 'fraction', init: 0, desc: 'Midflame wind speed reduction factor'},
+    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: 'Ovendry fuel load'},
+    {key: 'isBurnable', type: 'boolean', init: false, desc: 'TRUE if fuel bed has a fuel load'},
+    {key: 'isCurable', type: 'boolean', init: false, desc: 'TRUE if fuel bed has a particle with a "curable" life category'},
+    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: 'Fuel surface area'},
+    {key: 'volume', type: 'fuelVol', init: 0, desc: 'Fuel volume'},
+    {key: 'packingRatioFraction', type: 'ratio', init: 0, desc: 'Ratio of actual packing ratio to optimum packing ratio'},
+    {key: 'packingRatioOpt', type: 'ratio', init: 0, desc: 'Optimum packing ratio'},
+    {key: 'reactionVelocityExp', type: 'factor', init: 0, desc: 'Reaction velocity exponent "A"'},
+    {key: 'reactionVelocityMax', type: 'fireRxVel', init: 0, desc: 'Maximum fire reaaction velcoty'},
+    {key: 'reactionVelocityOpt', type: 'fireRxVel', init: 0, desc: 'Optimum fire reaction velocity'},
+    {key: 'savr15', type: 'factor', init: 0, desc: 'Intermediate factor (savr**1.5)'},
+    {key: 'windC', type: 'factor', init: 0, desc: 'Wind factor "C"'},
+    {key: 'windE', type: 'factor', init: 0, desc: 'Wind factor "E"'},
     {key: 'moistureClasses', type: 'Set', init: null, desc: 'Set of all (dead and live) referenced moisture classes.'}
+]
+
+export const FuelBedLifeProps = [
+    {key: 'fineFuelLoad', type: 'fuelLoad', init: 0, desc: 'Life category fine fuel ovendry load'},
+    {key: 'heatSource', type: 'fireRxInt', init: 0, desc: 'Life categpry heat source contribution to the reaction intensity'},
+    {key: 'netLoad', type: 'fuelLoad', init: 0, desc: 'Life category size class weighted ovendry fuel load'},
+    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: 'Life category total ovendry fuel load'},
+    // {key: 'particles', type: 'array', init: [], desc: 'Array of objects with ehn, fine fuel load, moisture class, and surface area wtg'},
+    {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Life category weighted surface area-to-volume ratio'},
+    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: 'Life category total fuel surface area'},
+    {key: 'volume', type: 'fuelVol', init: 0, desc: 'Life category total fuel volume'},
+    {key: 'heat', type: 'fuelHeat', init: 0, desc: 'Life category weighted fuel low heat of combustion'},
+    {key: 'mineralDamping', type: 'fraction', init: 0, desc: 'Life category mineral damping coefficient'},
+    {key: 'moistureClasses', type: 'Set', init: null, desc: 'Set of all moistureClasses referenced by this life category.'}
 ]
 
 export class FuelBed {
@@ -40,6 +61,7 @@ export class FuelBed {
      *  <curedOther>: any other cured fuel particle fractions required by any custom fuel models
      */
     constructor(params=null) {
+        this.updates = 0
         if (params)
             this.update(params)
         else
@@ -64,10 +86,19 @@ export class FuelBed {
 
     update(params) {
         this.#init()
+        this.updates++
+
         const { fuelModel } = params
         this.fuelModel = fuelModel
         this.depth = fuelModel.depth
         this.deadMext = fuelModel.deadMext
+        this.isCurable = false
+        for(let particle of fuelModel.particles) {
+            if (particle.life === "curable") {
+                this.isCurable = true
+                break
+            }
+        }
 
         const dead = new FuelBedLife('dead', params)
         dead.mext = fuelModel.deadMext
@@ -91,14 +122,14 @@ export class FuelBed {
         // Rothermel (1972) eq 31 (p 26)
         const packingRatio = (fuelModel.depth > 0) ? volume / fuelModel.depth : 0
 
-        //  Rothermel (1972) eq 37 (p 19, 26) and eq 69 (p32).
+        // Rothermel (1972) eq 37 (p 19, 26) and eq 69 (p32).
         const packingRatioOpt = (savr > 0) ? 3.348 / savr**0.8189 : 0
 
         // Ratio of packing ratio to the optimum packing ratio
         const packingRatioFraction = (packingRatioOpt > 0) ? packingRatio / packingRatioOpt : 0
 
-        // The no-wind, no-slope propagating flux (ratio) is the numerator of the Rothermel (1972)
-        // spread rate equation 1 and has units of heat per unit area per unit time.
+        // Ratio of the no-wind, no-slope propagating flux (the numerator of the Rothermel (1972)
+        // spread rate equation 1 with units btu/ft2/min) to the reaction intensity (btu/ft2/min)
         // See Rothermel (1972) eq 42 (p 20, 26) and eq 76 (p32).
         const propagatingFluxRatio = (savr > 0)
             ? Math.exp((0.792 + 0.681 * Math.sqrt(savr)) * (packingRatio + 0.1)) / (192 + 0.2595 * savr) : 0
@@ -199,6 +230,7 @@ export class FuelBed {
         this.windK = windK
         this.midflameWsrf = midflameWsrf
         this.ovendryLoad = ovendryLoad
+        this.isBurnable = this.ovendryLoad > 0
         this.surfaceArea = surfaceArea
         this.volume = volume
         this.packingRatioFraction = packingRatioFraction
@@ -214,19 +246,6 @@ export class FuelBed {
     }
 }
 
-export const FuelBedLifeProps = [
-    {key: 'fineFuelLoad', type: 'fuelLoad', init: 0, desc: ''},
-    {key: 'heatSource', type: 'heatSource', init: 0, desc: ''},
-    {key: 'netLoad', type: 'fuelLoad', init: 0, desc: ''},
-    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: ''},
-    {key: 'particles', type: 'array', init: [], desc: 'Array of objects with ehn, fine fuel load, moisture class, and surface area wtg'},
-    {key: 'savr', type: 'surfaceAreaToVolume', init: 0, desc: ''},
-    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: ''},
-    {key: 'volume', type: '', init: 0, desc: ''},
-    {key: 'heat', type: 'fuelHeat', init: 0, desc: ''},
-    {key: 'mineralDamping', type: 'fraction', init: 0, desc: ''},
-    {key: 'moistureClasses', type: 'Set', init: null, desc: 'Set of all moistureClasses referenced by this category.'}
-]
 /**
  * The FuelBedLife class converts Fuel Model parameters into a 'dead' or 'live'
  * fuel bed following the weighting procedures described by Rothermel (1972)
@@ -234,6 +253,7 @@ export const FuelBedLifeProps = [
  */
 export class FuelBedLife {
     constructor(category, params=null) {
+        this.updates = 0
         this.#init()
         if (params) this.#update(category, params)
     }
@@ -246,6 +266,7 @@ export class FuelBedLife {
     }
 
     #update(category, params) {
+        this.updates++
         let { fuelModel } = params
         // Since fuel updates are generally processed much less frequently
         // than moisture updates, do as much computation as possible here

@@ -90,6 +90,7 @@ export class FuelModelCatalog {
         return this.catalog.has(this.#toKey(fuelKey))
     }
 
+    // Returns TRUE if fuelKey is burnable, throws an error if the fuelKey is undefined
     isBurnable(fuelKey) {
         const fuelModel = this.get(fuelKey)
         for(let particle of fuelModel.particles) {
@@ -99,6 +100,7 @@ export class FuelModelCatalog {
         return false
     }
 
+    // Returns TRUE if fuelKey is curable, throws an error if the fuelKey is undefined
     isCurable(fuelKey) {
         const fuelModel = this.get(fuelKey)
         for(let particle of fuelModel.particles) {

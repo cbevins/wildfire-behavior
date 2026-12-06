@@ -1,4 +1,4 @@
-import { SimpleState } from '../use-cases/SimpleState.js'
+import { SimpleState } from '../use-cases/all-modules-sequence/SimpleState.js'
 import { bpFireShape, bpFirePerim, bpFireVector } from './Bp6Results.js'
 
 import { describe, it, expect } from 'vitest'
@@ -40,9 +40,11 @@ export const bpStateParams = {
     calcVectorFlameLength: true,
 }
 
-describe('simpleState use-case', () => {
+describe('SimpleState use-case', () => {
     it(`Fuel Model 10 and 124 FireEllipse properties match BehavePlus v5 and v6 beta:`, () => {
-        const state = new SimpleState()
+        const state = new SimpleState().configure({
+            midflameWindSpeed: 'input', // 'input', 'fromWsrf', 'fromFuelCanopy', 'fromFuel', 'fromCanopy'
+        })
         const fuel = [10, 124]
         for(let idx=0; idx<=1; idx++) {
             // These inputs differ between the 2 fuel models

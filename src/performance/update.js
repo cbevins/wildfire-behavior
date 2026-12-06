@@ -2,7 +2,7 @@ import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireS
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib/index.js'
 import { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib/ActiveCrownFireBehavior.js'
 import { calcCanopyFuelLoad, calcCanopyFuelHpua, calcCanopyMidflameWsrf } from '#lib/index.js'
-import { ParamsBp6 } from '../use-cases/Params.js'
+import { ParamsBp6 } from '../use-cases/exampleParams.js'
 
 export function fmt(v, dec=2) {
     const e = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]

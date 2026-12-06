@@ -15,7 +15,7 @@ export class SpottingSurfaceFire extends SpottingDistance {
      *  windSpeed20ft=0,        // Wind speed at 20 ft (ft/min).
      *  flameLength=0           // Surface fire flame length (ft)
     */
-    update(params) {
+    update(params={}) {
         this.init()
         const {windSpeed20ft=0, flameLength=0} = params
 

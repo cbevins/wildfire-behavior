@@ -13,7 +13,7 @@ Like the FbfmFireCharTable class, this also demonstrates some optimizations,
 parameter has changed for one (or more) of its existing fuel moisture classes.
 */
 import { FbfmRosWindTable } from "./FbfmRosWindTable.js"
-import { ParamsBp6 } from './Params.js'
+import { ParamsBp6 } from './exampleParams.js'
 import { fmt } from './utils.js'
 
 function example() {

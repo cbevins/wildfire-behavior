@@ -1,13 +1,14 @@
-/**
- * simple1.js demonstrates the calling sequence of all the wildland fire behavior
- * classes (modules) and their fuel, moisture, wind, and slope input parameters.
- * 
- * The sample output diplays some of the more common fire behavior spread rate,
- * intensity, size, and location properties estimated by each module.
- */
 import { describe, it, expect } from 'vitest'
 import { parts, ppb, ppt, ppm } from './assertions.js'
 expect.extend({ parts })
+
+/**
+ * example1.js demonstrates the calling sequence of all the wildland fire behavior
+ * classes and functions and their fuel, moisture, wind, and slope input parameters.
+ * 
+ * The sample output diplays some of the more interesting fire behavior spread rate,
+ * intensity, size, distance, and location properties estimated by each module.
+ */
 
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize } from "#lib"
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib'
@@ -196,7 +197,7 @@ const spotPileTopo = spottingTopography({
     ridgeToValleyElev: 3000,    // Vertical distance from ridge top to valley bottom (ft)
 })
 
-describe('User case simple1.js results same as BehavePlus v5 and v6', () => {
+describe('User case example1.js results same as BehavePlus v5 and v6', () => {
     it('FuelBed results', () => {
         expect(fuelBed.depth).parts(2.1, ppb)
         expect(fuelBed.savr).parts(1631.128734, ppb)
@@ -206,6 +207,8 @@ describe('User case simple1.js results same as BehavePlus v5 and v6', () => {
         expect(fuelBed.live.ovendryLoad).parts(0.4040404, ppm)
     })
     it('Midflame wind speed results', () => {
+        expect(canopyWsrf).parts(0.1721535, ppm)
+        expect(fuelBedWsrf).parts(0.4225236169597915, ppm)
         expect(wsrf).parts(0.1721535, ppm)
         expect(midflameWindSpeed).parts(605.980572, ppm)
     })

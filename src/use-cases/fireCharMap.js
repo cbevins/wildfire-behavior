@@ -1,7 +1,7 @@
 // Example class for creating fire behavior characteristic raster maps similar to FlamMap.
 
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, calcCanopyMidflameWsrf } from '#lib/index.js'
-import { ParamsBp6 } from './Params.js'
+import { ParamsBp6 } from './exampleParams.js'
 
 // All the input parameters required to run FireCharMap
 export const FireCharMapParams = {...ParamsBp6,

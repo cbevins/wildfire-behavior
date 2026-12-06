@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { FuelModelCatalog, model, curableHerb } from '#lib/index.js'
 
+// Functions meant to *throw* an Error
+function getInvalidFuelModelKey(catalog, key) { return catalog.get(key) }
+function isBurnableInvalidFuelModelKey(catalog, key) { return catalog.isBurnable(key) }
+function isCurableInvalidFuelModelKey(catalog, key) { return catalog.isCurable(key) }
+
 describe('FuelModelCatalog Class', () => {
     it('has FBFM13, FBFM40, and LANDFIRE fuel models available by number and code', () => {
         const catalog = new FuelModelCatalog()
         expect(catalog.has(1)).toBe(true)
         expect(catalog.has(101)).toBe(true)
+        expect(catalog.has('gr1')).toBe(true)
         expect(catalog.has(99)).toBe(true)
     })
     it('keys are not case-sensitive', () => {
@@ -18,6 +24,13 @@ describe('FuelModelCatalog Class', () => {
     it('get() and has() return FALSE if key not found', () => {
         const catalog = new FuelModelCatalog()
         expect(catalog.has('junk')).toBe(false)
+    })
+    it('fails when invalid fuel model key on get(), isBurnable(), isCurable()', () => {
+        expect(() => getInvalidFuelModelKey(-9999)).toThrow()
+        expect(() => getInvalidFuelModelKey(0)).toThrow()
+        expect(() => getInvalidFuelModelKey(256)).toThrow()
+        expect(() => isBurnableInvalidFuelModelKey(-9999)).toThrow()
+        expect(() => isCurableInvalidFuelModelKey(-9999)).toThrow()
     })
     it('isCurable()', () => {
         const catalog = new FuelModelCatalog()
@@ -79,7 +92,7 @@ describe('FuelModelCatalog Class', () => {
         const catalog = new FuelModelCatalog()
         const keys = catalog.getStringKeys()
         const moistureClasses = catalog.getMoistureClasses(keys)
-        console.log(moistureClasses)
+        // console.log(moistureClasses)
         expect(moistureClasses).toContain('moistureDead1h')
         expect(moistureClasses).toContain('moistureDead10h')
         expect(moistureClasses).toContain('moistureDead100h')

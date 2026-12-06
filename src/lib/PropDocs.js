@@ -1,11 +1,64 @@
+export class PropDocs {
+    constructor(data=WildfirePropDocsData) {
+        this.props = {}
+        for (let prop of data) {
+            this.props[prop.key] = prop
+        }
+    }
+    
+    has(key) {
+        return Object.hasOwn(this.props, key)
+    }
+
+    get(key) {
+        if (Object.hasOwn(this.props, key))
+            return this.props[key]
+        return null
+    }
+}
+
+export const WildfirePropDocsData = [
+    {key: 'boolean', desc: 'boolean', type: 'boolean'},
+    {key: 'factor', desc: 'unbounded dimensionless real number', type: 'quantity', units: ['dl'], dec: 4},
+    {key: 'fraction', desc: 'real number [0..1]', type: 'quantity', units: ['fraction', 'percent'], dec: 4},
+    {key: 'fireFli', desc: 'fireline intensity', type: 'quantity', units: ['btu/ft/s', 'mJ/m/s'], dec: 0},
+    {key: 'fireFluxRatio', desc: 'ratio of propagating flux to reaction intensity', type: 'quantity', units: ['fraction'], dec: 4},
+    {key: 'fireHeading', desc: 'fire heading (deg clockwise from north)', type: 'quantity', units: ['deg', 'rad'], dec: 2},
+    {key: 'fireHpua', desc: 'fire heat per unit area', type: 'quantity', units: ['btu/ft2', 'mJ/m2'], dec: 0},
+    {key: 'fireLwr', desc: 'fire ellipse length-to-width ratio', type: 'quantity', units: ['ratio'], dec: 2},
+    {key: 'fireRxInt', desc: 'fire reaction intensity', type: 'quantity', units: ['btu/ft2/min', 'mJ/m2/s'], dec: 4},
+    {key: 'fireRxVel', desc: 'fire reaction velocity', type: 'quantity', units: ['1/min'], dec: 4},
+    {key: 'fireRos', desc: 'fire spread rate', type: 'quantity', units: ['ft/min', 'm/min', 'mi/h', 'km/h', 'ch/h'], dec: 2},
+    {key: 'fireTime', desc: 'fire time', type: 'quantity', units: ['min', 'h', 's'], dec: 2},
+    {key: 'flameLength', desc: 'flame length', type: 'quantity', units: ['ft', 'm'], dec: 2},
+    {key: 'fuelArea', desc: 'fuel surface area', type: 'quantity', units: ['ft2', 'm2'], dec: 4},
+    {key: 'fuelBulk', desc: 'fuel bed bulk density', type: 'quantity', units: ['lb/ft3', 'kg/m3'], dec: 4},
+    {key: 'fuelCuring', desc: 'fuel curing fraction', type: 'quantity', units: ['fraction', 'percent'], dec: 2},
+    {key: 'fuelDens', desc: 'fuel particle density', type: 'quantity', units: ['lb/ft3', 'kg/m3'], dec: 4},
+    {key: 'fuelDepth', desc: 'fuel bed depth', type: 'quantity', units: ['ft', 'm', 'in', 'cm'], dec: 2},
+    {key: 'fuelHeat', desc: 'fuel heat content (low heat of combustion)', type: 'quantity', units: ['btu/lb', 'mJ/kg'], dec: 0},
+    {key: 'fuelLoad', desc: 'fuel ovendry load', type: 'quantity', units: ['lb/ft2', 'kg/m2', 't/ac', 'T/ha'], dec: 6},
+    {key: 'fuelMois', desc: 'fuel moisture content (ovendry basis)', type: 'quantity', units: ['fraction', 'percent'], dec: 2},
+    {key: 'fuelMoisExt', desc: 'fuel moisture content of extinction (ovendry basis)', type: 'quantity', units: ['fraction', 'percent'], dec: 2},
+    {key: 'fuelSavr', desc: 'fuel surface area-to-volume ratio', type: 'quantity', units: ['ft2/ft3', 'm2/m3'], dec: 2},
+    {key: 'fuelVol', desc: 'fuel particle volume', type: 'quantity', units: ['ft3', 'm3'], dec: 4},
+    {key: 'ratio', desc: 'unbounded dimensionless ratio', type: 'quantity', units: ['dl'], dec: 4},
+    {key: 'string', desc: 'string', type: 'string'},
+    {key: 'treeHt', desc: 'tree height', type: 'quantity', units: ['ft', 'm'], dec: 2},
+
+    {key: 'FireBehavior', type: 'class', desc: 'Fire behavior under wind-slope conditions'},
+    {key: 'FuelBed', type: 'class', desc: 'Surface fire behavior simulation fuel bed (with fuel curing)'},
+    {key: 'FuelBedLife', type: 'class', desc: 'Surface fuel bed life (dead/live) fuel category'},
+    {key: 'FuelIgnition', type: 'class', desc: 'Fire ignition and behavior (no-wind, no-slope)'},
+    {key: 'FuelModel', type: 'class', desc: 'Surface fire behavior fuel model'},
+    {key: 'FuelParticle', type: 'class', desc: 'FuelModel fuel particle properties'},
+    {key: 'Set', type: 'class', desc: 'Javscript Set'},
+]
 // an eclectic collection of various attempts
 
 export const FuelModelInputs = [
-
-        {key: 'depth', desc: 'Fuel bed depth',
-            initialValue: 1, type: 'quantity', units: 'ft'},
-        {key: 'deadMext', desc: 'Dead fuel extinction moisture content',
-            initialValue: 0.15, type: 'ratio', min: 0},
+        {key: 'depth', type: 'fuelDepth', initialValue: 1},
+        {key: 'deadMext', type: 'fuelMoisMext', initialValue: 0.15},
         {key: 'particles', desc: 'FuelParticle array',
             initialValue: [], type: 'array'},
         // CAUTION: there is no validation of FuelParticles objects

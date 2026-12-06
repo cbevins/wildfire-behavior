@@ -1,5 +1,5 @@
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior } from '#lib/index.js'
-import { ParamsBp6 } from './Params.js'
+import { ParamsBp6 } from './exampleParams.js'
 
 export class FbfmRosWindTable {
     constructor(params=null) {

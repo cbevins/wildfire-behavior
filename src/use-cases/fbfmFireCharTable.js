@@ -1,11 +1,11 @@
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior } from '#lib/index.js'
-import { ParamsZero } from './Params.js'
+import { zeroParams } from './exampleParams.js'
 
 export class FbfmFireCharTable {
     constructor(params=null) {
         // Start with full compliment of default parameters,
         // then over-write with any client-specific values
-        this.params = {...ParamsZero, ...params}
+        this.params = {...zeroParams, ...params}
         
         // Create and store the FuelModel, FuelBed, FuelIgnition, and FireBehavior for each fuelKey
         this.fuelCatalog = new FuelModelCatalog()

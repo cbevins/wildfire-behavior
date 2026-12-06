@@ -15,7 +15,7 @@ export class SpottingBurningPile extends SpottingDistance {
      *  windSpeedAt20Ft=0,    // Wind speed at 20 ft (ft/min).
      *  flameHt=0)            // Burning pile's flame height (ft)
     */
-    update(params) {
+    update(params={}) {
         this.init()
         const {windSpeed20ft=0, flameHt=0} = params
         if (windSpeed20ft > 0 && flameHt > 0) {

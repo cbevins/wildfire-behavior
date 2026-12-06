@@ -1,22 +1,37 @@
-import { FuelModelCatalog, FuelBed } from '#lib/index.js'
+import { FuelModelCatalog, FuelBed, FuelBedParams, FuelBedProps, FuelBedLifeProps, PropDocs } from '#lib/index.js'
 import * as Bp from './Bp6Inputs.js'
 
 import { describe, it, expect } from 'vitest'
 import { parts, ppb } from './assertions.js'
 expect.extend({ parts })
 
-// Functions meant to *throw* and Error
+// Functions meant to *throw* an Error
 function fuelCuringNotAnObject() { new FuelBed(gr1, 0.5) }
 function fuelCuringUnknownKey() { new FuelBed(gr1, {unknown: 0}) }
 
 const catalog = new FuelModelCatalog()
 const gr1 = catalog.get('gr1')
+const propDocs = new PropDocs()
 
 describe('FuelBed Class', () => {
+    it('creates a zero-initialized class with zero updates', () => {
+        const bed = new FuelBed()
+        expect(bed.updates).toBe(0)
+        expect(bed.isBurnable).toBe(false)
+        expect(bed.isCurable).toBe(false)
+
+        bed.update({fuelModel: gr1, curedHerb: 0})
+        expect(bed.updates).toBe(1)
+        expect(bed.isBurnable).toBe(true)
+        expect(bed.isCurable).toBe(true)
+    })
+
     it('inherits correct fuel model data', () => {
         const bed = new FuelBed({fuelModel: gr1, curedHerb: 0})
         expect(bed.fuelModel.number).toBe(101)
         expect(bed.fuelModel.code).toBe('gr1')
+        expect(bed.isBurnable).toBe(true)
+        expect(bed.isCurable).toBe(true)
     })
 
     it('fails when fuelCuring is not an object', () => {
@@ -29,17 +44,35 @@ describe('FuelBed Class', () => {
 
     it('apportions curable fuels between live and dead categories', () => {
         let bed = new FuelBed({fuelModel: gr1, curedHerb: 0})
+        expect(bed.updates).toBe(1)
         expect(bed.dead.ovendryLoad).toBe(gr1.particles[0].ovendryLoad)
         expect(bed.live.ovendryLoad).toBe(gr1.particles[1].ovendryLoad)
+        expect(bed.isBurnable).toBe(true)
+        expect(bed.isCurable).toBe(true)
 
-        // FuelBed cannot be updated; a new instance must be created for every fuel model-curing combination
-        bed = new FuelBed({fuelModel: gr1, curedHerb: 0.5})
+        bed.update({fuelModel: gr1, curedHerb: 0.5})
+        expect(bed.updates).toBe(2)
         expect(bed.dead.ovendryLoad).toBe(gr1.particles[0].ovendryLoad + gr1.particles[1].ovendryLoad/2)
         expect(bed.live.ovendryLoad).toBe(gr1.particles[1].ovendryLoad/2)
+        expect(bed.isBurnable).toBe(true)
+        expect(bed.isCurable).toBe(true)
 
-        bed = new FuelBed({fuelModel: gr1, curedHerb: 1})
+        bed.update({fuelModel: gr1, curedHerb: 1})
+        expect(bed.updates).toBe(3)
         expect(bed.dead.ovendryLoad).toBe(gr1.particles[0].ovendryLoad + gr1.particles[1].ovendryLoad)
         expect(bed.live.ovendryLoad).toBe(0)
+        expect(bed.isBurnable).toBe(true)
+        expect(bed.isCurable).toBe(true)
+    })
+    
+    it('Non-burnable fuel beds have no load and are not curable:', () => {
+        const fuelModel = catalog.get(98)
+        const bed = new FuelBed({fuelModel, curedHerb: 0.5})
+        expect(bed.updates).toBe(1)
+        expect(bed.dead.ovendryLoad).toBe(0)
+        expect(bed.live.ovendryLoad).toBe(0)
+        expect(bed.isBurnable).toBe(false)
+        expect(bed.isCurable).toBe(false)
     })
     
     it('Fuel Model 10 FuelBed properties match BehavePlus v5 and v6 beta:', () => {
@@ -113,7 +146,7 @@ describe('FuelBed Class', () => {
     it('FuelBed moistureClasses are correct:', () => {
         let fuelModel, fuelBed
 
-        // FuelModel 101 'gr1' has deah1h and curableHerb
+        // FuelModel 101 'gr1' has dead1h and curableHerb
         fuelModel = catalog.get(101)
         fuelBed = new FuelBed({fuelModel, curedHerb: 0})
         expect(fuelBed.moistureClasses.size).toBe(2)
@@ -130,7 +163,7 @@ describe('FuelBed Class', () => {
         expect([...fuelBed.moistureClasses]).toContain('moistureDead1h')
         expect([...fuelBed.moistureClasses]).not.toContain('moistureLiveHerb')
 
-        // FuelModel 1 'gr1' has just deah1h
+        // FuelModel 1 'gr1' has just dead1h
         fuelModel = catalog.get(1)
         fuelBed = new FuelBed({fuelModel, curedHerb: 0})
         expect(fuelBed.moistureClasses.size).toBe(1)
@@ -162,4 +195,25 @@ describe('FuelBed Class', () => {
 
     })
 
+    it('has fully documented input parameters and state properties', () => {
+        // Each FuelBed param and prop must be in vardoc
+        for (let {key, type} of FuelBedProps) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`\n***\n*** FuelBedProp key ${key} has type ${type} undefined by WildfirePropDocsData\n***\n`)
+            expect(ok).toBe(true)
+        }
+        for (let {key, type} of FuelBedLifeProps) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`\n***\n*** FuelBedLifeProp key '${key}' has type '${type}' undefined by WildfirePropDocsData\n***\n`)
+            expect(ok).toBe(true)
+        }
+        for (let {key, type} of FuelBedParams) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`\n***\n*** FuelBedParams key ${key} has type ${type} undefined by WildfirePropDocsData\n***\n`)
+            expect(ok).toBe(true)
+        }
+    })
 })

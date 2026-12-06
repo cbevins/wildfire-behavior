@@ -1,9 +1,9 @@
 /**
- * simple1.js demonstrates the calling sequence of all the wildland fire behavior
- * classes (modules) and their fuel, moisture, wind, and slope input parameters.
+ * example1.js demonstrates the calling sequence of all the wildland fire behavior
+ * classes and functions and their fuel, moisture, wind, and slope input parameters.
  * 
- * The sample output diplays some of the more common fire behavior spread rate,
- * intensity, size, and location properties estimated by each module.
+ * The sample output diplays some of the more interesting fire behavior spread rate,
+ * intensity, size, distance, and location properties estimated by each module.
  */
 
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize, calcMidflameWsrf } from "#lib"
@@ -12,7 +12,7 @@ import { calcCanopyMidflameWsrf, calcCanopyFuelLoad, calcCanopyFuelHpua } from "
 import { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib'
 import { SpottingSurfaceFire, SpottingBurningPile, spottingTopography } from "#lib"
 
-import { fmt } from './utils.js'
+import { fmt } from '../utils.js'
 
 // Result tables
 const results = []
@@ -48,8 +48,8 @@ log('Fuel Model Label', fuelModel.label, 'string')
 // Seventeen of the standard fire behavior fuel models have curable herbaceous fuels.
 // Here we use the "gs4" fuel mode from above with 50 percent herb curing:
 const fuelBed = new FuelBed({
-    fuelModel,          // FuelModel reference from previous step
-    curedHerb: 0.5,     // Cured herbaceous fuel fraction  
+    fuelModel,          // type: 'FuelModel', desc: 'Reference to a FuelModel instance from step 2)'
+    curedHerb: 0.5,     // type: 'quantity', units: 'fraction', desc: 'Herbaceous fuel cured fraction'
 })
 
 log('Fuel Bed Surf Area/Vol', fuelBed.savr, 'ft2/ft3')
@@ -60,12 +60,12 @@ log('Fuel Bed Surf Area/Vol', fuelBed.savr, 'ft2/ft3')
 
 // 4.1 - Create a FuelIgnition processor for the surface fire:
 const fuelIgnition = new FuelIgnition({
-    fuelBed,                // FuelModel reference from step 2
-    moistureDead1h: 0.05,   // dead 1-h fuel moisture content (fraction)
-    moistureDead10h: 0.07,  // dead 10-h fuel moisture content (fraction)
-    moistureDead100h: 0.09, // dead 100-h fuel moisture content (fraction)
-    moistureLiveHerb: 0.5,  // live herbaceous fuel moisture content (fraction)
-    moistureLiveStem: 1.5,  // live stem wood fuel moisture content (fraction)
+    fuelBed,                    // type: 'FuelBed', desc: 'Reference to a FuelBed instance (from step 2)'
+    moistureDead1h: 0.05,       // type: 'quantity', units: 'ratio', desc: 'dead 1-h time-lag fuel moisture content',
+    moistureDead10h: 0.07,      // type: 'quantity', units: 'ratio', desc: 'dead 10-h time-lag fuel moisture content',
+    moistureDead100h: 0.09,     // type: 'quantity', units: 'ratio', desc: 'dead 100-h time-lag fuel moisture content',
+    moistureLiveHerb: 0.5,      // type: 'quantity', units: 'ratio', desc: 'live herbaceous fuel moisture content',
+    moistureLiveStem: 1.5,      // type: 'quantity', units: 'ratio', desc: 'live herbaceous fuel moisture content',
 })
 
 log('No-wind Spread Rate', fuelIgnition.noWindSpreadRate, 'ft/min')
@@ -73,34 +73,42 @@ log('No-wind Spread Rate', fuelIgnition.noWindSpreadRate, 'ft/min')
 // 4.2 - Create a CanopyFuelIgnition processor for the crown fire (if needed)
 // to apply the effects of the *same* fuel moisture contents on the crown fuels:
 const canopyFuelIgnition = new CanopyFuelIgnition({
-    fuelBed: canopyFuelBed, // CanopyFuelBed reference from step 1.2
-    moistureDead1h: 0.05,   // dead 1-h fuel moisture content (fraction)
-    moistureDead10h: 0.07,  // dead 10-h fuel moisture content (fraction)
-    moistureDead100h: 0.09, // dead 100-h fuel moisture content (fraction)
-    moistureLiveHerb: 0.5,  // live herbaceous fuel moisture content (fraction)
-    moistureLiveStem: 1.5,  // live stem wood fuel moisture content (fraction)
+    fuelBed: canopyFuelBed,     // type: 'CanopyFuelBed', desc: 'Reference to a CanopyFuelBed instance (from step 1.2)'
+    moistureDead1h: 0.05,       // type: 'quantity', units: 'ratio', desc: 'dead 1-h time-lag fuel moisture content',
+    moistureDead10h: 0.07,      // type: 'quantity', units: 'ratio', desc: 'dead 10-h time-lag fuel moisture content',
+    moistureDead100h: 0.09,     // type: 'quantity', units: 'ratio', desc: 'dead 100-h time-lag fuel moisture content',
+    moistureLiveHerb: 0.5,      // type: 'quantity', units: 'ratio', desc: 'live herbaceous fuel moisture content',
+    moistureLiveStem: 1.5,      // type: 'quantity', units: 'ratio', desc: 'live herbaceous fuel moisture content',
 })
 
 //------------------------------------------------------------------------------
 // 5 - Determine the surface fuel *midflame* wind speed.
 // In the absence of field observations, midflame wind speed can be estimated
 // from the 20-ft wind speed and the fuel bed depth and canopy properties:
-const canopyBase = 10       // canopy base height (ft)
-const canopyHeight = 50     // canopy height (ft)
-const canopyCover = 0.25    // canopy cover (fraction)
-const wsrf = calcMidflameWsrf({
-    fuelBed,                // FuelBed reference from step 3
-    canopyBase,             // canopy base height (ft)
-    canopyHeight,           // canopy height (ft)
-    canopyCover,            // canopy cover (fraction)
+
+// 5.1 - Determine Wind speed reduction factor (wsrf) due to canopy structure:
+const canopyWsrf = calcCanopyMidflameWsrf({
+    canopyBase: 10,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
+    canopyHeight: 50,   // type: 'quantity', units: 'ft', desc: 'canopy height'
+    canopyCover: 0.25,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
 })
 
-// Optionally, we could calculate just the *canopy* reduction factor:
-const canopyWsrf = calcCanopyMidflameWsrf({canopyBase, canopyHeight, canopyCover})
-// And we could retrieve just the *fuel bed* reduction factor
+// 5.2 - The wind speed reduction factor due to fuel bed is already a FuelBed property:
 const fuelBedWsrf = fuelBed.midflameWsrf
 
-// Apply the midflame wind speed reduction factor to the 20-ft wind speed
+// 5.3 - Determien the midflame wind speed reduction factor (wsrf) to apply.
+// BehavePlus uses the wrsf with the greatest reduction (i.e., the lesser value):
+let wsrf  = Math.min(canopyWsrf, fuelBedWsrf)
+
+// Alternatively, we could call the convenience function:
+// wsrf = calcMidflameWsrf({
+//     fuelBed,            // type: 'FuelBed', desc: 'Reference to the FuelBed instance from step 3'
+//     canopyBase: 10,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
+//     canopyHeight: 50,   // type: 'quantity', units: 'ft', desc: 'canopy height'
+//     canopyCover: 0.25,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
+// })
+
+// 5.4 - Apply the midflame wind speed reduction factor to the 20-ft wind speed
 const windSpeed20ft = 40*88 // 40 mph in ft/min
 const midflameWindSpeed = windSpeed20ft * wsrf
 
@@ -116,13 +124,13 @@ log('Wind Speed at Midflame', midflameWindSpeed, 'ft/min')
 
 // 6.1 - Create a FireBehavior processor for the surface fire:
 const fireBehavior = new FireBehavior({
-    fuelIgnition,               // FuelIgnition reference from step 4.1
-    midflameWindSpeed,          // midflame wind speed (ft/min)
-    windBearing: 90,            // wind heading (compass degrees clockwise from north)
-    slopeRatio: 0.25,           // slope rise/reach ratio (0.25 = 14.03624347 degrees)
-    aspect: 180,                // slope aspect (down slope direction) (compass degrees clockwise from noth)
-    limitWindSpeedFactor: true, // limit effective wind speed by fire intensity (advanced use only; omit or leave as true)
-    limitSpreadRateToWindSpeed: true,   // limit spread rate to wind speed (advanced use only; omit or leave as true)
+    fuelIgnition,       // type: 'FuelIgnition', desc: 'Reference to a FuelIgnition instance (from step 4.1)'
+    midflameWindSpeed,  // type: 'quantity', units: 'ft/min', desc: 'wind speed at midflame height'
+    windBearing: 90,    // type: 'quantity', units: 'deg', desc: 'wind heading direction in degrees clockwise from north'
+    slopeRatio: 0.25,   // type: 'quantity', units: 'ratio', desc: 'slope steepness (vertical rise / horizonatl reach)'
+    aspect: 180,        // type: 'quantity', units: 'deg', desc: 'down-slope direction in degrees clockwise from north'
+    limitWindSpeedFactor: true,         // type: 'bool', desc: "If TRUE, Rothermel's limit on effective wind speed is applied"
+    limitSpreadRateToWindSpeed: true,   // type: 'bool', desc: "If TRUE, then Andrew's limit of fire spread rate to effective wind speed is applied"
 })
 
 log('Heading Spread Rate', fireBehavior.headingSpreadRate, 'ft/min')
@@ -145,7 +153,7 @@ const canopyFuelHpua = calcCanopyFuelHpua({canopyFuelLoad, canopyFuelHeat})
 // (Note: wind speed is *at 20-ft* and no slope steepness or aspect are required)
 const crownFire = new ActiveCrownFireBehavior({
     canopyFuelIgnition, // CanopyFuelIgnition reference from step 4.2
-    windSpeed20ft,      // wind speed at 20-ft (ft/min)
+    windSpeed20ft,      // type: 'quantity', units: 'ft/min', desc: 'wind speed at 20-ft'
     canopyFuelHpua,     // canopy fuel heat per unit area (Btu/ft2)
     surfaceFuelHpua: fireBehavior.heatPerUnitArea,  // Btu/ft2
 })
@@ -162,7 +170,7 @@ const {headingSpreadRate, headingFromNorth, lengthWidthRatio, flameLength} = fir
 const fireShape = new FireShape({
     headingSpreadRate,          // maximum fire spread rate (ft/min),
     headingFromNorth,           // fire direction of maximum spread (degrees clockwise from north)
-    flameLength,                // flame length at fire head (ft)
+    flameLength,                 // flame length at fire head (ft)
     lengthWidthRatio,           // fire ellipse length-to-width ratio
 })
 
@@ -256,7 +264,7 @@ console.log('\nFire Behavior Results')
 console.table(results)
 console.log('\nFire Behavior and Position Along Vectors')
 console.table(vectors)
-console.log(`\nsimple1.js elapsed time: ${fmt(stop-start)} msec`)
+console.log(`\nexample1.js elapsed time: ${fmt(stop-start)} msec`)
 
 // Utility output functions
 function log(property, value, units) {
