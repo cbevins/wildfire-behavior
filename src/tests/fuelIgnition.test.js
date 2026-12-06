@@ -8,11 +8,17 @@ expect.extend({ parts })
 const catalog = new FuelModelCatalog()
 
 describe('FuelIgnition Class', () => {
+    it('creates a zero-initialized class with zero updates', () => {
+        const fuelIgnition = new FuelIgnition()
+        expect(fuelIgnition.updates).toBe(0)
+    })
+    
     it('Fuel Model 10 FuelIgnition properties match BehavePlus v5 and v6 beta', () => {
         const fuelModel = catalog.get(10)
         const fuelBed = new FuelBed({fuelModel, curedHerb: Bp.fuelCuring.curedHerb})
         const fuelIgnition = new FuelIgnition({fuelBed, ...Bp.fuelMoisture})
 
+        expect(fuelIgnition.updates).toBe(1)
         expect(fuelIgnition.dead.fineFuelMoisture).parts(0.05389207884883955, ppb)
         expect(fuelIgnition.dead.fineWaterLoad).parts(0.008463731497256665, ppb)
         expect(fuelIgnition.dead.moisture).parts(0.051626884422110553, ppb)

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior } from '#lib/index.js'
+import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireBehaviorParams, FireBehaviorProps, PropDocs } from '#lib/index.js'
 import * as Bp from './Bp6Inputs.js'
 
 import { describe, it, expect } from 'vitest'
@@ -9,12 +9,18 @@ expect.extend({ parts })
 const catalog = new FuelModelCatalog()
 
 describe('FireBehavior Class', () => {
+    it('creates a zero-initialized class with zero updates', () => {
+        const fuelIgnition = new FireBehavior()
+        expect(fuelIgnition.updates).toBe(0)
+    })
+
     it('Fuel Model 10 FireBehavior properties match BehavePlus v5 and v6 beta:', () => {
         const fuelModel = catalog.get(10)
         const fuelBed = new FuelBed({fuelModel, curedHerb: Bp.fuelCuring.curedHerb})
         const fuelIgnition = new FuelIgnition({fuelBed, ...Bp.fuelMoisture})
         const fireBehavior = new FireBehavior({fuelIgnition, ...Bp.windSlope, ...Bp.options})
 
+        expect(fuelIgnition.updates).toBe(1)
         expect(fireBehavior.xComponent).parts(0.75673013692577218, ppm)
         expect(fireBehavior.yComponent).parts(17.856644527335789, ppb)
 
@@ -53,5 +59,23 @@ describe('FireBehavior Class', () => {
         expect(fireBehavior.effWindSpeed).parts(880.5568433322004, ppb)
         expect(fireBehavior.lengthWidthRatio).parts(3.501581941, ppb)
         expect(fireBehavior.scorchHeight(95)).parts(215.682771, ppm)
+    })
+    
+    it('has fully documented input parameters and state properties', () => {
+        // Each FuelBed param and prop must be in vardoc
+        const dash = '\n**********************************************\n'
+        const propDocs = new PropDocs()
+        for (let {key, type} of FireBehaviorProps) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`${dash}*** FireBehaviorProp key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
+            expect(ok).toBe(true)
+        }
+        for (let {key, type} of FireBehaviorParams) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`${dash}*** FireBehaviorParams key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
+            expect(ok).toBe(true)
+        }
     })
 })

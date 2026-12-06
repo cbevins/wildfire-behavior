@@ -6,33 +6,43 @@
  */
 import { getScorchHeight } from './utils.js'
 
+export const FireBehaviorParams = [
+    {key: 'fuelIgnition', type: 'FuelIgnition', init: null, desc: 'Reference to a FuelIgnition'},
+    {key: 'midflameWindSpeed', type: 'windSpeed', init: 0, units: 'ft/min', desc: 'Wind speed at midflame height'},
+    {key: 'windBearing', type: 'windSpeed', init: 0, units: 'deg', desc: 'wind heading (compass degrees clockwise from north)'},
+    {key: 'slopeRatio', type: 'slopeRatio', init: 0, units: 'ratio', desc: 'slope steepnees ratio of vertical rise over horizontal reach'},
+    {key: 'aspect', type: 'compassBearing', init: 180, units: 'deg', desc: 'downslope direction (compass degrees clockwise from north)'},
+    {key: 'limitWindSpeedFactor', type: 'boolean', init: true, desc: "Apply Rothermel's effective wind speed limit"},
+    {key: 'limitSpreadRateToWindSpeed', type: 'boolean', init: true, desc: 'Limit maximum fire spread rate to the effective wind speed'},
+]
+
 export const FireBehaviorProps = [
     // Save whatever props are needed for use further downstream
-    {key: 'headingSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'effWindFactor', type: 'factor', init: 0, desc: ''},
-    {key: 'effWindSpeed', type: 'windSpeed', init: 0, desc: ''},
-    {key: 'headingFromUpslope', type: 'bearing', init: 0, desc: ''},
-    {key: 'headingFromNorth', type: 'bearing', init: 0, desc: ''},
-    {key: 'heatPerUnitArea', type: 'heatPerUnitArea', init: 0, desc: ''},
-    {key: 'firelineIntensity', type: 'firelineIntensity', init: 0, desc: ''},
-    {key: 'flameLength', type: 'flameLength', init: 0, desc: ''},
-    {key: 'lengthWidthRatio', type: 'lengthWidthRatio', init: 1, desc: ''},
-    {key: 'midflameWindSpeed', type: 'windSpeed', init: 0, desc: ''},
+    {key: 'headingSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Maximum fire spread rate'},
+    {key: 'effWindFactor', type: 'factor', init: 0, units: 'factor', desc: 'Effective (wind+slope) wind speed factor'},
+    {key: 'effWindSpeed', type: 'windSpeed', init: 0, units: 'ft/min',  desc: 'Effective (wind+slope) wind speed'},
+    {key: 'headingFromUpslope', type: 'bearing', init: 0, units: 'deg',  desc: 'Direction of maximum fire spread rate from upslope'},
+    {key: 'headingFromNorth', type: 'compassBearing', init: 0, desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'heatPerUnitArea', type: 'fireHpua', init: 0, units: 'btu/ft2', desc: 'Fire heat per unit area'},
+    {key: 'firelineIntensity', type: 'fireFli', init: 0, units: 'btu/ft/s', desc: 'Maximum fireline intensity'},
+    {key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Maximum flame length'},
+    {key: 'lengthWidthRatio', type: 'fireLwr', init: 1, units: 'ratio', desc: 'Fire length-to-width ratio'},
+    {key: 'midflameWindSpeed', type: 'windSpeed', init: 0, units: 'ft/min', desc: 'Wind speed at midflame height'},
     // following are used by WeightedFireBehavior()
-    { key: 'reactionIntensity', type: 'reactionIntensity', init: 0, desc: ''},
-    { key: 'effWindLimitExceeded', type: 'bool', init: false, desc: ''},
-    { key: 'effWindSpeedLimit', type: 'windSpeed', init: 0, desc: ''},
-    { key: 'residenceTime', type: 'fireTime', init: 0, desc: '', units: 'min'},
-    { key: 'spreadRateLimit', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'slopeFactor', type: '', init: 0, desc: ''},
-    { key: 'upslopeFromNorth', type: 'bearing', init: 0, desc: ''},
-    { key: 'windFactor', type: 'factor', init: 0, desc: ''},
-    { key: 'windHeadingFromUpslope', type: 'bearing', init: 0, desc: ''},
-    { key: 'noWindNoSlopeSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'additionalWindSlopeSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'xComponent', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'yComponent', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'crossSlopeWindSpreadRate', type: 'spreadRate', init: 0, desc: ''},
+    { key: 'reactionIntensity', type: 'fireRxInt', init: 0, units: 'btu/ft2/min', desc: 'Fire reaction intensity'},
+    { key: 'effWindLimitExceeded', type: 'boolean', init: false, desc: 'Effective wind speed exceeds limit'},
+    { key: 'effWindSpeedLimit', type: 'windSpeed', init: 0, units: 'ft/min', desc: 'Effective wind speed limit'},
+    { key: 'residenceTime', type: 'fireTime', init: 0, units: 'min', desc: 'Fire front residence time'},
+    { key: 'spreadRateLimit', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire spread rate at the effective wind speed limit'},
+    { key: 'slopeFactor', type: 'factor', init: 0, units: 'factor', desc: 'Fire spread rate slope factor (phis)'},
+    { key: 'upslopeFromNorth', type: 'compassBearing', init: 0, units: 'deg', desc: 'Upslope direction'},
+    { key: 'windFactor', type: 'factor', init: 0, units: 'factor', desc: 'Fire spread rate wind factor (phiw)'},
+    { key: 'windHeadingFromUpslope', type: 'bearing', init: 0, units: 'deg', desc: 'Wind bearing in degrees clockwise from upslope'},
+    { key: 'noWindNoSlopeSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire spread rate under no-windm no-slope conditions'},
+    { key: 'additionalWindSlopeSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Additional fire spread rate due to upslope wind conditions'},
+    { key: 'xComponent', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Slope component of the fire spread rate'},
+    { key: 'yComponent', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Wind component of the fire spread rate'},
+    { key: 'crossSlopeWindSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire spread rate under cross-slope wind conditions'},
 ]
 
 export class FireBehavior {
@@ -51,6 +61,7 @@ export class FireBehavior {
      * - [opt] limitSpreadRateToWindSpeed=true
      */
     constructor(params=null) {
+        this.updates = 0
         if (params)
             this.update(params)
         else
@@ -64,6 +75,7 @@ export class FireBehavior {
 
     update(params) {
         this.#init()
+        this.updates++
 
         // Get required wind and slope parameters and the computation options
         let {fuelIgnition, midflameWindSpeed=0, windBearing=0, slopeRatio=0, aspect=180,
@@ -71,6 +83,12 @@ export class FireBehavior {
 
         // Get required fuelIgnition input properties
         let {fuelBed, noWindSpreadRate, reactionIntensity} = fuelIgnition
+
+        // If there is no fuel, there's nothing left to do
+        if (! fuelBed.isBurnable)
+            return this
+
+        // If there is no spread or intensity, there's nothing left to do
         if (reactionIntensity <= 0 || noWindSpreadRate <= 0)
             return this
 

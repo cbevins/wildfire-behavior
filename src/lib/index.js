@@ -1,6 +1,6 @@
 export * from './FuelModels.js'
 export * from './calcEllipseAngles.js'
-export { FireBehavior } from './FireBehavior.js'
+export { FireBehavior, FireBehaviorParams, FireBehaviorProps } from './FireBehavior.js'
 export { FireShape } from './FireShape.js'
 export { FireSize } from './FireSize.js'
 export { FireVectorBack, FireVectorBeta, FireVectorBetaAtLeftFlank, FireVectorBetaAtRightFlank,

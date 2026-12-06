@@ -18,7 +18,9 @@ export class PropDocs {
 }
 
 export const WildfirePropDocsData = [
+    {key: 'bearing', desc: 'compass bearing (degrees clockwise from some base)', type: 'quantity', units: ['deg'], dec: 2},
     {key: 'boolean', desc: 'boolean', type: 'boolean'},
+    {key: 'compassBearing', desc: 'compass bearing (degrees clockwise from north)', type: 'quantity', units: ['deg'], dec: 2},
     {key: 'factor', desc: 'unbounded dimensionless real number', type: 'quantity', units: ['dl'], dec: 4},
     {key: 'fraction', desc: 'bounded real number [0..1]', type: 'quantity', units: ['fraction', 'percent'], dec: 4},
     {key: 'fireFli', desc: 'fireline intensity', type: 'quantity', units: ['btu/ft/s', 'mJ/m/s'], dec: 0},
@@ -46,8 +48,11 @@ export const WildfirePropDocsData = [
     {key: 'fuelSavr', desc: 'fuel surface area-to-volume ratio', type: 'quantity', units: ['ft2/ft3', 'm2/m3'], dec: 2},
     {key: 'fuelVol', desc: 'fuel particle volume', type: 'quantity', units: ['ft3', 'm3'], dec: 4},
     {key: 'ratio', desc: 'unbounded dimensionless ratio', type: 'quantity', units: ['dl'], dec: 4},
+    {key: 'slopeDeg', desc: 'slope steepnees degrees above horizontal', units: ['deg'], dec: 2},
+    {key: 'slopeRatio', desc: 'slope steepnees ratio of vertical rise over horizontal reach', units: ['ratio', 'percent'], dec: 2},
     {key: 'string', desc: 'string', type: 'string'},
     {key: 'treeHt', desc: 'tree height', type: 'quantity', units: ['ft', 'm'], dec: 2},
+    {key: 'windSpeed', desc: 'windSpeed', type: 'quantity', units: ['ft/min', 'mi/h', 'm/s', 'km/h']},
 
     {key: 'array', desc: 'Array', type: 'array'},
     {key: 'map', desc: 'Map', type: 'map'},

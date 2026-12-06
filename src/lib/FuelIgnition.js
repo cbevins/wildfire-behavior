@@ -24,11 +24,11 @@ export const FuelIgnitionParams = [
 
 export const FuelIgnitionProps = [
     {key: 'fuelBed', type: 'FuelBed', init: null, desc: 'Reference to a FuelBed'},
-    {key: 'reactionIntensity', type: 'fireRxInt', init: 0, desc: 'Fire reaction intensity', units: 'btu/ft2/min'},
-    {key: 'noWindSpreadRate', type: 'fireRos', init: 0, desc: 'No-wind, no-slope fire spread rate', units: 'ft/min'},
-    {key: 'heatPreIgn', type: 'fuelHeat', init: 0, desc: 'Heat of pre-ignition', units: 'btu/lb'},
-    {key: 'heatSink', type: 'fireHpuv', init: 0, desc: 'Fire heat sink per fuel bed unit volume', units: 'btu/ft3'},
-    {key: 'heatSource', type: 'fireRxInt', init: 0, desc: 'Fire propagating heat flux', units: 'btu/ft2/min'},
+    {key: 'reactionIntensity', type: 'fireRxInt', init: 0, units: 'btu/ft2/min', desc: 'Fire reaction intensity'},
+    {key: 'noWindSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'No-wind, no-slope fire spread rate'},
+    {key: 'heatPreIgn', type: 'fuelHeat', init: 0, units: 'btu/lb', desc: 'Heat of pre-ignition'},
+    {key: 'heatSink', type: 'fireHpuv', init: 0, units: 'btu/ft3', desc: 'Fire heat sink per fuel bed unit volume'},
+    {key: 'heatSource', type: 'fireRxInt', init: 0, units: 'btu/ft2/min', desc: 'Fire heat source (propagating heat flux)'},
     {key: 'dead', type: 'object', init: {}, desc: 'Dead category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
     {key: 'live', type: 'object', init: {}, desc: 'Live Category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
 ]
