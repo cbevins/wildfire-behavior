@@ -11,7 +11,6 @@ function fuelCuringUnknownKey() { new FuelBed(gr1, {unknown: 0}) }
 
 const catalog = new FuelModelCatalog()
 const gr1 = catalog.get('gr1')
-const propDocs = new PropDocs()
 
 describe('FuelBed Class', () => {
     it('creates a zero-initialized class with zero updates', () => {
@@ -197,22 +196,24 @@ describe('FuelBed Class', () => {
 
     it('has fully documented input parameters and state properties', () => {
         // Each FuelBed param and prop must be in vardoc
+        const dash = '\n**********************************************\n'
+        const propDocs = new PropDocs()
         for (let {key, type} of FuelBedProps) {
             const ok = propDocs.has(type)
             if (!ok)
-                console.log(`\n***\n*** FuelBedProp key ${key} has type ${type} undefined by WildfirePropDocsData\n***\n`)
+                console.log(`${dash}*** FuelBedProp key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
             expect(ok).toBe(true)
         }
         for (let {key, type} of FuelBedLifeProps) {
             const ok = propDocs.has(type)
             if (!ok)
-                console.log(`\n***\n*** FuelBedLifeProp key '${key}' has type '${type}' undefined by WildfirePropDocsData\n***\n`)
+                console.log(`${dash}*** FuelBedLifeProp key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
             expect(ok).toBe(true)
         }
         for (let {key, type} of FuelBedParams) {
             const ok = propDocs.has(type)
             if (!ok)
-                console.log(`\n***\n*** FuelBedParams key ${key} has type ${type} undefined by WildfirePropDocsData\n***\n`)
+                console.log(`${dash}*** FuelBedParams key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
             expect(ok).toBe(true)
         }
     })

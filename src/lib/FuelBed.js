@@ -1,3 +1,24 @@
+/**
+ * Given a *FuelModel* and the cured herb fraction, *FuelBed* sub-module
+ * constructs all the wildland fuel bed properties required to estimate fire behavior.
+ * 
+ * In the **BehavePlus Fire Modelling System**, the 'Surface Fire Module'
+ * determines surface fire behavior given fuel type (model), fuel curing,
+ * fuel moisture, wind, and slope conditions.
+ * 
+ * The **wildfire-behavior** library splits the BehavePlus surface module into a
+ * series of sub-modules based on their input parameter dependencies:
+ * - a fuel model key is used to get a *FuelModel* reference from a *FuelCatalog*
+ * - a *FuelModel* reference and a cured herb fraction are used to construct/update a *FuelBed*
+ * - a *FuelBed* reference and a set of fuel moisture conditions are used to contruct/update a *Fuelignition*
+ * - a *FuelIgnition* reference with wind and slope parameters are used to construct/update a *FireBehavior*
+ * 
+ * The **wildland-behavior** surface fire module may then be used (linked)
+ * other modules such as :
+ * - FireEllipse -> FireSize -> FireVector
+ * - CrownFire -> CrownFractionBurned
+ * - SurfaceSpotting -> CrownSpotting -> PileSpotting
+ */
 import { fraction } from './utils.js'
 
 export const FuelBedParams = [
@@ -7,49 +28,49 @@ export const FuelBedParams = [
 
 export const FuelBedProps = [
     {key: 'fuelModel', type: 'FuelModel', init: null, desc: 'Reference to a FuelModel'},
-    {key: 'depth', type: 'fuelDepth', init: 1, desc: 'Fuel bed depth'},
-    {key: 'deadMext', type: 'fuelMois', init: 0.15, desc: 'Dead fuel moisture content of extinctyion'},
+    {key: 'depth', type: 'fuelDepth', init: 1, desc: 'Fuel bed depth', units: 'ft'},
+    {key: 'deadMext', type: 'fuelMois', init: 0.15, desc: 'Dead fuel moisture content of extinctyion', units: 'fraction'},
     {key: 'dead', type: 'FuelBedLife', init: {}, desc: 'Reference to the dead category FuelBedLife'},
     {key: 'live', type: 'FuelBedLife', init: {}, desc: 'Reference to the live category FuelBedLife'},
-    {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Fuel surface area-to=volume ratio'},
-    {key: 'packingRatio', type: 'ratio', init: 0, desc: 'Volume of fuel per unit volume of fuel bed'},
-    {key: 'propagatingFluxRatio', type: 'fireFluxRatio', init: 0, desc: 'ratio of propagating flux to reaction intensity'},
-    {key: 'liveMextFactor', type: 'factor', init: 0, desc: 'Live category moisture content of extinction factor'},
-    {key: 'bulkDensity', type: 'fuelBulk', init: 0, desc: 'Ovendry fuel load per unit volume of fuel bed'},
-    {key: 'residenceTime', type: 'fireTime', init: 0, desc: 'Fire residence time'},
-    {key: 'slopeK', type: 'factor', init: 0, desc: 'Slope factor "K"'},
-    {key: 'windB', type: 'factor', init: 0, desc: 'Wind factor "B"'},
-    {key: 'windI', type: 'factor', init: 0, desc: 'Wind factor "I"'},
-    {key: 'windK', type: 'factor', init: 0, desc: 'Wind factor "K"'},
-    {key: 'midflameWsrf', type: 'fraction', init: 0, desc: 'Midflame wind speed reduction factor'},
-    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: 'Ovendry fuel load'},
+    {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Fuel surface area-to-volume ratio', units: 'ft2/ft3'},
+    {key: 'packingRatio', type: 'ratio', init: 0, desc: 'Volume of fuel per unit volume of fuel bed', units: 'ratio'},
+    {key: 'propagatingFluxRatio', type: 'fireFluxRatio', init: 0, desc: 'ratio of propagating flux to reaction intensity', units: 'fraction'},
+    {key: 'liveMextFactor', type: 'factor', init: 0, desc: 'Live category moisture content of extinction factor', units: 'factor'},
+    {key: 'bulkDensity', type: 'fuelBulk', init: 0, desc: 'Ovendry fuel load per unit volume of fuel bed', units: 'lb/ft2'},
+    {key: 'residenceTime', type: 'fireTime', init: 0, desc: 'Fire residence time', units: 'min'},
+    {key: 'slopeK', type: 'factor', init: 0, desc: 'Slope factor "K"', units: 'factor'},
+    {key: 'windB', type: 'factor', init: 0, desc: 'Wind factor "B"', units: 'factor'},
+    {key: 'windI', type: 'factor', init: 0, desc: 'Wind factor "I"', units: 'factor'},
+    {key: 'windK', type: 'factor', init: 0, desc: 'Wind factor "K"', units: 'factor'},
+    {key: 'midflameWsrf', type: 'fraction', init: 0, desc: 'Midflame wind speed reduction factor', units: 'fraction'},
+    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: 'Total fuel ovendry load', units: 'lb/ft2'},
     {key: 'isBurnable', type: 'boolean', init: false, desc: 'TRUE if fuel bed has a fuel load'},
     {key: 'isCurable', type: 'boolean', init: false, desc: 'TRUE if fuel bed has a particle with a "curable" life category'},
-    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: 'Fuel surface area'},
+    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: 'Total fuel surface area', units: 'ft2'},
     {key: 'volume', type: 'fuelVol', init: 0, desc: 'Fuel volume'},
     {key: 'packingRatioFraction', type: 'ratio', init: 0, desc: 'Ratio of actual packing ratio to optimum packing ratio'},
     {key: 'packingRatioOpt', type: 'ratio', init: 0, desc: 'Optimum packing ratio'},
-    {key: 'reactionVelocityExp', type: 'factor', init: 0, desc: 'Reaction velocity exponent "A"'},
-    {key: 'reactionVelocityMax', type: 'fireRxVel', init: 0, desc: 'Maximum fire reaaction velcoty'},
-    {key: 'reactionVelocityOpt', type: 'fireRxVel', init: 0, desc: 'Optimum fire reaction velocity'},
-    {key: 'savr15', type: 'factor', init: 0, desc: 'Intermediate factor (savr**1.5)'},
+    {key: 'reactionVelocityExp', type: 'factor', init: 0, desc: 'Reaction velocity exponent "A"', uniits: 'factor'},
+    {key: 'reactionVelocityMax', type: 'fireRxVel', init: 0, desc: 'Maximum fire reaaction velocity', units: '1/min'},
+    {key: 'reactionVelocityOpt', type: 'fireRxVel', init: 0, desc: 'Optimum fire reaction velocity', units: '1/min'},
+    {key: 'savr15', type: 'factor', init: 0, desc: 'Intermediate factor (savr**1.5)', units: 'factor'},
     {key: 'windC', type: 'factor', init: 0, desc: 'Wind factor "C"'},
-    {key: 'windE', type: 'factor', init: 0, desc: 'Wind factor "E"'},
-    {key: 'moistureClasses', type: 'Set', init: null, desc: 'Set of all (dead and live) referenced moisture classes.'}
+    {key: 'windE', type: 'factor', init: 0, desc: 'Wind factor "E"', units: 'factor'},
+    {key: 'moistureClasses', type: 'fuelMoisSet', init: null, desc: 'Set of all (dead and live) referenced moisture classes.'}
 ]
 
 export const FuelBedLifeProps = [
-    {key: 'fineFuelLoad', type: 'fuelLoad', init: 0, desc: 'Life category fine fuel ovendry load'},
-    {key: 'heatSource', type: 'fireRxInt', init: 0, desc: 'Life categpry heat source contribution to the reaction intensity'},
-    {key: 'netLoad', type: 'fuelLoad', init: 0, desc: 'Life category size class weighted ovendry fuel load'},
-    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, desc: 'Life category total ovendry fuel load'},
-    // {key: 'particles', type: 'array', init: [], desc: 'Array of objects with ehn, fine fuel load, moisture class, and surface area wtg'},
-    {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Life category weighted surface area-to-volume ratio'},
-    {key: 'surfaceArea', type: 'fuelArea', init: 0, desc: 'Life category total fuel surface area'},
-    {key: 'volume', type: 'fuelVol', init: 0, desc: 'Life category total fuel volume'},
-    {key: 'heat', type: 'fuelHeat', init: 0, desc: 'Life category weighted fuel low heat of combustion'},
-    {key: 'mineralDamping', type: 'fraction', init: 0, desc: 'Life category mineral damping coefficient'},
-    {key: 'moistureClasses', type: 'Set', init: null, desc: 'Set of all moistureClasses referenced by this life category.'}
+    {key: 'fineFuelLoad', type: 'fuelLoad', init: 0, units: 'lb/ft2', desc: 'Life category fine fuel ovendry load'},
+    {key: 'heatSource', type: 'fireRxInt', init: 0, units: 'btu/ft2/min', desc: 'Life category heat source contribution to the reaction intensity'},
+    {key: 'netLoad', type: 'fuelLoad', init: 0, units: 'lb/ft2', desc: 'Life category size class weighted ovendry fuel load'},
+    {key: 'ovendryLoad', type: 'fuelLoad', init: 0, units: 'lb/ft2', desc: 'Life category total ovendry fuel load'},
+    {key: 'particles', type: 'fuelParticles', init: [], desc: 'Array of objects with ehn, fine fuel load, moisture class, and surface area wtg'},
+    {key: 'savr', type: 'fuelSavr', init: 0, units: 'ft2/ft3', desc: 'Life category weighted surface area-to-volume ratio'},
+    {key: 'surfaceArea', type: 'fuelArea', init: 0, units: 'ft2', desc: 'Life category total fuel surface area'},
+    {key: 'volume', type: 'fuelVol', init: 0, units: 'ft3', desc: 'Life category total fuel volume'},
+    {key: 'heat', type: 'fuelHeat', init: 0, units: 'btu/lb', desc: 'Life category weighted fuel low heat of combustion'},
+    {key: 'mineralDamping', type: 'fraction', init: 0, units: 'fraction', desc: 'Life category mineral damping coefficient'},
+    {key: 'moistureClasses', type: 'fuelMoisSet', init: null, desc: 'Set of all moistureClasses referenced by this life category.'}
 ]
 
 export class FuelBed {
@@ -71,6 +92,7 @@ export class FuelBed {
     #init() {
         for(let {key, init} of FuelBedProps)
             this[key] = init
+        this.moistureClasses = new Set()
         this.dead = new FuelBedLife('dead')
         this.live = new FuelBedLife('live')
         return this
@@ -89,16 +111,20 @@ export class FuelBed {
         this.updates++
 
         const { fuelModel } = params
-        this.fuelModel = fuelModel
+        this.fuelModel = fuelModel      // Do we really need to keep a reference to the FuelModel around?
+
         this.depth = fuelModel.depth
         this.deadMext = fuelModel.deadMext
-        this.isCurable = false
         for(let particle of fuelModel.particles) {
-            if (particle.life === "curable") {
+            if (particle.life === "curable")
                 this.isCurable = true
-                break
-            }
+            if (particle.ovendryLoad > 0)
+                this.isBurnable = true
         }
+
+        // If no fuel, we're done
+        if (! this.isBurnable)
+            return this
 
         const dead = new FuelBedLife('dead', params)
         dead.mext = fuelModel.deadMext

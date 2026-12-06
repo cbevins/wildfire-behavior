@@ -1,6 +1,9 @@
 /**
+ * The *FuelIgnition* sub-module applies the effects of dead and live fuel moisture
+ * to a FuelBed.
+ * 
  * Given a FuelBed reference and fuel moisture condition, the FuelIgnition class
- * determines all the wildland fire variables that are dependent upon fuel moisture,
+ * determines all the wildland fire properties that are dependent upon fuel moisture,
  * but *not* dependent upon wind or slope parameters.  These include the reaction intensity
  * and no-wind, no-slope spread rate.
  * 
@@ -9,36 +12,36 @@
  */
 import { fraction } from './utils.js'
 
+export const FuelIgnitionParams = [
+    {key: 'fuelBed', type: 'FuelBed', init: null, desc: 'Reference to a FuelBed'},
+    {key: 'moistureDead1h', type: 'fuelMois', init: 0.1, units: 'ratio', desc: 'Dead 1-h time-lag fuel moisture content'},
+    {key: 'moistureDead10h', type: 'fuelMois', init: 0.1, units: 'ratio', desc: 'Dead 10-h time-lag fuel moisture content'},
+    {key: 'moistureDead100h', type: 'fuelMois', init: 0.1, units: 'ratio', desc: 'Dead 100-h time-lag fuel moisture content'},
+    {key: 'moistureLiveHerb', type: 'fuelMois', init: 3, units: 'ratio', desc: 'Live herbaceous fuel moisture content'},
+    {key: 'moistureLiveStem', type: 'fuelMois', init: 3, units: 'ratio', desc: 'Live stem wood fuel moisture content'},
+    // {key: 'moistureDeadLitter', type: 'fuelMois', init: 1, units: 'ratio', desc: 'example of a custom fuel moisture class'},
+]
+
 export const FuelIgnitionProps = [
-    {key: 'fuelBed', type: 'object', init: null, desc: 'Reference to a FuelBed'},
-    {key: 'reactionIntensity', type: 'reactionIntensity', init: 0, desc: 'Btu/ft2/min'},
-    {key: 'noWindSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'heatPreIgn', type: 'fuelHeat', init: 0, desc: '', units: 'Btu/lb'},
-    {key: 'heatSink', type: 'heatSink', init: 0, desc: '', units: 'Btu/ft3'},
-    {key: 'heatSource', type: 'heatSource', init: 0, desc: '', units: 'Btu/ft2/min'},
-    {key: 'dead', type: '', init: {}, desc: 'Dead category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
-    {key: 'live', type: '', init: {}, desc: 'Live Category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
+    {key: 'fuelBed', type: 'FuelBed', init: null, desc: 'Reference to a FuelBed'},
+    {key: 'reactionIntensity', type: 'fireRxInt', init: 0, desc: 'Fire reaction intensity', units: 'btu/ft2/min'},
+    {key: 'noWindSpreadRate', type: 'fireRos', init: 0, desc: 'No-wind, no-slope fire spread rate', units: 'ft/min'},
+    {key: 'heatPreIgn', type: 'fuelHeat', init: 0, desc: 'Heat of pre-ignition', units: 'btu/lb'},
+    {key: 'heatSink', type: 'fireHpuv', init: 0, desc: 'Fire heat sink per fuel bed unit volume', units: 'btu/ft3'},
+    {key: 'heatSource', type: 'fireRxInt', init: 0, desc: 'Fire propagating heat flux', units: 'btu/ft2/min'},
+    {key: 'dead', type: 'object', init: {}, desc: 'Dead category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
+    {key: 'live', type: 'object', init: {}, desc: 'Live Category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
 ]
 
 export class FuelIgnition {
-    /**
-     * @param {object} params An object with at least the following properties:
-     *  - [req] fuelBed: a reference to a FuelBed as returned by new FuelBed(params) or fuelBed.update(params)
-     *  The following fuel moisture contents (ratio of water weight to ovendry fuel weight) are only technically
-     *  required if the fuelModel references them:
-     *  - moistureDead1h: 
-     *  - moistureDead10h:
-     *  - moistureDead100h:
-     *  - moistureLiveHerb:
-     *  - moistureLiveStem:
-     *  - <moistureOther>: any other fuel moisture class required by a custom fuel model (i..e., 'moistureDeadDuff')
-     */
     constructor(params=null) {
+        this.updates = 0
         if (params)
             this.update(params)
         else
             this.#init()
     }
+
     #init() {
         for(let {key, init} of FuelIgnitionProps)
             this[key] = init
@@ -47,9 +50,13 @@ export class FuelIgnition {
 
     update(params) {
         this.#init()
+        this.updates++
+
         const { fuelBed } = params
-        this.fuelBed = fuelBed
-        if (fuelBed.ovendryLoad <= 0)
+        this.fuelBed = fuelBed      // do we really need to keep a reference around?
+
+        // If there is no fuel, there's nothing left to do
+        if (! fuelBed.isBurnable)
             return this
         
         // Update life category moisture variables
@@ -63,7 +70,7 @@ export class FuelIgnition {
             for(let particle of fuelBed[life].particles) {
                 let moistureClass = particle.moistureClass
                 if(! Object.hasOwn(params, moistureClass))
-                    throw new Error(`makeFuelIgnition(): a fuel particle has a moisture class '${particle.moistureClass}' that is not defined in the input parameters object.`)
+                    throw new Error(`fuelIgnition.update(): a fuel particle has a moisture class '${particle.moistureClass}' that is not defined in the input parameters object.`)
                 const moistureContent = params[moistureClass]
                 cat[life].moisture += moistureContent * particle.surfaceAreaWtg    // wtd average
 

@@ -6,7 +6,7 @@ export { FireSize } from './FireSize.js'
 export { FireVectorBack, FireVectorBeta, FireVectorBetaAtLeftFlank, FireVectorBetaAtRightFlank,
     FireVectorBeta6, FireVectorHead, FireVectorPsi,  calcPsiSpreadRate } from './FireVectors.js'
 export { FuelBed, FuelBedParams, FuelBedProps, FuelBedLifeProps } from './FuelBed.js'
-export { FuelIgnition } from './FuelIgnition.js'
+export { FuelIgnition, FuelIgnitionParams, FuelIgnitionProps } from './FuelIgnition.js'
 export { FuelModelCatalog } from './FuelModelCatalog.js'
 export { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from './ActiveCrownFireBehavior.js'
 export { calcMidflameWsrf, calcCanopyMidflameWsrf, calcFuelBedMidflameWsrf } from './calcMidflameWsrf.js'

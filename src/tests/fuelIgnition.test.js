@@ -1,4 +1,4 @@
-import { FuelModelCatalog, FuelBed, FuelIgnition } from '#lib/index.js'
+import { FuelModelCatalog, FuelBed, FuelIgnition, FuelIgnitionParams, FuelIgnitionProps, PropDocs } from '#lib/index.js'
 import * as Bp from './Bp6Inputs.js'
 
 import { describe, it, expect } from 'vitest'
@@ -50,5 +50,23 @@ describe('FuelIgnition Class', () => {
         expect(fuelIgnition.heatSink).parts(319.21640437931171, ppb)
         expect(fuelIgnition.reactionIntensity).parts(12976.692888496578, ppb)
         expect(fuelIgnition.noWindSpreadRate).parts(1.4333245773924823, ppb)
+    })
+    
+    it('has fully documented input parameters and state properties', () => {
+        // Each FuelBed param and prop must be in vardoc
+        const dash = '\n**********************************************\n'
+        const propDocs = new PropDocs()
+        for (let {key, type} of FuelIgnitionProps) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`${dash}*** FuelIgnitionProp key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
+            expect(ok).toBe(true)
+        }
+        for (let {key, type} of FuelIgnitionParams) {
+            const ok = propDocs.has(type)
+            if (!ok)
+                console.log(`${dash}*** FuelIgnitionParams key '${key}' has type '${type}' undefined by WildfirePropDocsData${dash}`)
+            expect(ok).toBe(true)
+        }
     })
 })
