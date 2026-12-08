@@ -32,7 +32,7 @@
  * fire behavior properties.
  */
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior } from '#lib/index.js'
-import { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior, SpottingSurfaceFire } from '#lib'
+import { CanopyFuelIgnition, ActiveCrownFireBehavior, SpottingSurfaceFire } from '#lib'
 
 const paramsTemplate = {
     // Seasonally variable
@@ -62,6 +62,30 @@ export class FireBehaviorMapState {
             const isBurnable = fuelCatalog.isBurnable(fuelNum)
             const isCurable = fuelCatalog.isCurable(fuelNum)
             this.fbfm[fuelNum] = {params, fuelModel, fuelBed, fuelIgnition, fireBehavior, isBurnable, isCurable}
+
+            // ActiveCrownFireBehavior.update() requires additional params:
+            // - 'canopyFuelIgnition is the CanopyFuelIgnition() instance
+            // - 'windSpeed20ft' is a new input param,
+            // - 'surfaceFuelHpua' is available from the fbfm.fireBehavior.heatPerUnitArea
+            // - 'canopyFuelHpua' can be estimated from canopyHeight, canopyBase, and canopyBulkDensity as follows:
+            //      const canopyLength = canopyHeight - canopyBase
+            //      const canopyBulkDensity = 0.02  // lb/ft3
+            //      const canopyFuelLoad = calcCanopyFuelLoad({canopyLength, canopyBulkDensity})
+            //      const canopyFuelHeat = 8000     // Btu/lb
+            //      const canopyFuelHpua = calcCanopyFuelHpua({canopyFuelLoad, canopyFuelHeat})
+            if (this.activeCrownFire) {
+                this.fbfm[fuelNum].canopyFuelIgnition = new CanopyFuelIgnition()
+                this.fbfm[fuelNum].crownFireBehavior = new ActiveCrownFireBehavior()
+            }
+
+            // Surface fire spotting distance requires additional params:
+            // - 'downwindCoverHt', which can be the same as the input param 'canopyHeight',
+            // - 'downwindOpenCanopy': false,      // TRUE if downwind canopy is open, FALSE if downwind canopy is closed
+            // - 'windSpeed20ft',                  // Wind speed at 20 ft (ft/min).
+            // - 'flameLength' is available from fbfm.fireBehavior.flameLength // Surface fire flame length (ft)
+            if (this.activeSurfaceSpotting) {
+                this.fbfm[fuelNum].surfaceSpotFlat = new SpottingSurfaceFire()
+            }
         }
     }
     

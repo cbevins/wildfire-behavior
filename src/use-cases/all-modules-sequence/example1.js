@@ -152,7 +152,7 @@ const canopyFuelHpua = calcCanopyFuelHpua({canopyFuelLoad, canopyFuelHeat})
 const crownFire = new ActiveCrownFireBehavior({
     canopyFuelIgnition, // CanopyFuelIgnition reference from step 4.2
     windSpeed20ft,      // type: 'quantity', units: 'ft/min', desc: 'wind speed at 20-ft'
-    canopyFuelHpua,     // canopy fuel heat per unit area (Btu/ft2)
+    canopyFuelHpua,     // canopy fuel heat per unit area (Btu/ft2) (product of fuel load (lb/ft2) and fuel heat content (btu/lb))
     surfaceFuelHpua: fireBehavior.heatPerUnitArea,  // Btu/ft2
 })
 
