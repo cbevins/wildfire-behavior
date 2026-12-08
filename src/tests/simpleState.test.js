@@ -51,6 +51,10 @@ describe('SimpleState use-case', () => {
             bpStateParams.fuelKey = fuel[idx]
             bpStateParams.betaFromHead = bpFireVector.betaFromHead[idx]
             bpStateParams.psiFromHead = bpFireVector.psiFromHead[idx]
+            // NOTE: BP v5 and v6 incorrectly apply the moistureLiveStem instead of moistureLiveHerb
+            // to FBFM 2, 4, 5, 7, and 10 live herb fuels.  So, to replicate BP v5 and v6,
+            // we set the FB10 moistureLiveHerb to 1.5 (same as the moistureLiveStem) and leave 124 at 0.5:
+            bpStateParams.moistureLiveHerb = [1.5, 0.5][idx]
             state.update(bpStateParams)
 
             const fire = state.fireBehavior 

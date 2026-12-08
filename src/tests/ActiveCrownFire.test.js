@@ -6,10 +6,15 @@ import { describe, it, expect } from 'vitest'
 import { parts, ppb } from './assertions.js'
 expect.extend({ parts })
 
+// NOTE: BP v5 and v6 incorrectly apply the moistureLiveStem instead of moistureLiveHerb
+// to FBFM 2, 4, 5, 7, and 10 live herb fuels.  So, to replicate BP v5 and v6,
+// we set the FB10 moistureLiveHerb to 1.5 (same as the moistureLiveStem) and leave 124 at 0.5:
+const moistureLiveHerb = 1.5
+
 const catalog = new FuelModelCatalog()
 const fuelModel10 = catalog.get(10)
 const fuelBed10 = new FuelBed({fuelModel: fuelModel10, curedHerb: Bp.fuelCuring.curedHerb})
-const fuelIgnition10 = new FuelIgnition({fuelBed: fuelBed10, ...Bp.fuelMoisture})
+const fuelIgnition10 = new FuelIgnition({fuelBed: fuelBed10, ...Bp.fuelMoisture, moistureLiveHerb})
 const fireBehavior10 = new FireBehavior({fuelIgnition: fuelIgnition10, ...Bp.windSlope, ...Bp.options, slopeRatio: 0})
 
 const canopyFuelBed = new CanopyFuelBed()

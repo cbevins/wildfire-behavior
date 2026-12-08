@@ -16,7 +16,11 @@ describe('FuelIgnition Class', () => {
     it('Fuel Model 10 FuelIgnition properties match BehavePlus v5 and v6 beta', () => {
         const fuelModel = catalog.get(10)
         const fuelBed = new FuelBed({fuelModel, curedHerb: Bp.fuelCuring.curedHerb})
-        const fuelIgnition = new FuelIgnition({fuelBed, ...Bp.fuelMoisture})
+
+        // NOTE: BP v5 and v6 incorrectly apply the moistureLiveStem instead of moistureLiveHerb
+        // to FBFM 2, 4, 5, 7, and 10 live herb fuels.  So, to replicate BP v5 and v6,
+        // we set the FB10 moistureLiveHerb to 1.5 (same as the moistureLiveStem)
+        const fuelIgnition = new FuelIgnition({fuelBed, ...Bp.fuelMoisture, moistureLiveHerb: 1.5})
 
         expect(fuelIgnition.updates).toBe(1)
         expect(fuelIgnition.dead.fineFuelMoisture).parts(0.05389207884883955, ppb)

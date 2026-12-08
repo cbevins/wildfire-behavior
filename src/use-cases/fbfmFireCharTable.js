@@ -54,6 +54,7 @@ export class FbfmFireCharTable {
                     || (fuelBed.moistureClasses.has('moistureDead10h') && this.isChanged(['moistureDead10h']))
                     // 32 standard FBFM utilize the 100-h dead fuel moisture
                     || (fuelBed.moistureClasses.has('moistureDead100h') && this.isChanged(['moistureDead100h']))
+  
                     // 17 standard FBFM utilize the live herb fuel moisture
                     || (fuelBed.moistureClasses.has('moistureLiveHerb') && this.isChanged(['moistureLiveHerb']))
                     // 23 standard FBFM utilize the live stem fuel moisture

@@ -2,14 +2,14 @@ import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireS
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib/index.js'
 import { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib/ActiveCrownFireBehavior.js'
 import { calcCanopyFuelLoad, calcCanopyFuelHpua, calcCanopyMidflameWsrf } from '#lib/index.js'
-import { ParamsBp6 } from '../use-cases/exampleParams.js'
+import { bp6Params } from '../use-cases/exampleParams.js'
 
 export function fmt(v, dec=2) {
     const e = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]
     return Math.trunc(e[dec] * v) / e[dec] 
 }
 
-const params = {...ParamsBp6}
+const params = {...bp6Params}
 const results = []
         
 // There should only ever be 1 of these instances, so no need to test
@@ -31,7 +31,7 @@ if (keys === 'all') {
         if (!catalog.isBurnable(fuelKey)) fuelKeys.push(fuelKey)
     }
 }
-console.log(`update() performance for ${keys} fuel modls (${fuelKeys.length}):`)
+console.log(`update() performance for ${keys} fuel models (${fuelKeys.length}):`)
 // Create empty data structure
 let t = performance.now()
 const data = []
