@@ -16,5 +16,3 @@ const params = {
 const chart = new FbfmChart()
 let results = chart.update(params)
 console.table(results)
-results = chart.update(params)
-console.table(results)

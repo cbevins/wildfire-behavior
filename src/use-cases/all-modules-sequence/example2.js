@@ -27,11 +27,7 @@ const start = performance.now()
 // 1.1 - Create a catalog of the 13 Anderson and 40 Scott & Burgan surface fire behavior fuel models:
 const catalog = new FuelModelCatalog()
 
-// 1.2 - Create a canopy fuel model if crown fire behavior is needed:
-// (Same as step 3 for surface fuels, but no catalog fuel model or curing is needed.)
-const canopyFuelBed = new CanopyFuelBed()
-
-// 1.3 - Add any custom fuel models to the fuel catalog:
+// 1.2 - Add any custom fuel models to the fuel catalog:
 
 //------------------------------------------------------------------------------
 // 2 - Select a surface fuel model.
@@ -79,11 +75,7 @@ log('No-wind Spread Rate', fuelIgnition.noWindSpreadRate, 'ft/min')
 
 // 4.2 - Create a CanopyFuelIgnition processor for the crown fire (if needed)
 // to apply the effects of the *same* fuel moisture contents on the crown fuels:
-const canopyFuelIgnitionParams = {
-    fuelBed: canopyFuelBed,         // type: 'CanopyFuelBed', desc: 'Reference to a CanopyFuelBed instance'
-    ...fuelMoistureParams
-}
-const canopyFuelIgnition = new CanopyFuelIgnition(canopyFuelIgnitionParams)
+const canopyFuelIgnition = new CanopyFuelIgnition(fuelMoistureParams)
 
 //------------------------------------------------------------------------------
 // 5 - Determine the surface fuel wind speed at *midflame* height.

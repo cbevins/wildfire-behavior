@@ -1,12 +1,12 @@
 /**
- * A fire characteristics chart plots one or more fuel-weather-site conditions
+ * A **fire characteristics chart** plots one or more fuel-weather-site conditions
  * on a graph whose x-axis is the maximum fire spread rate, and whose y-axes
  * are the fireline intensity and flame length.  It is a good device for
  * evaluating the relative fire behavior between the various 
  * fire behavior fuel models.
  * 
- * FbfmChartState is a state machine holding the FuelModel, FuelBed, FuelIgnition,
- * and FireBehavior properties of all 53 'standard' fire behavior fuel models
+ * The **FbfmChartState** class is a state machine holding FuelModel, FuelBed, FuelIgnition,
+ * and FireBehavior sub-modules of all 53 'standard' fire behavior fuel models
  * (13 per Anderson and 40 per Scott & Burgan) under a single set of fuel curing,
  * fuel moisture, midflame wind speed, and slope steepness input conditions.
  *
@@ -21,8 +21,14 @@
  * 17 models with curable fuel ever needs updating, cutting computation time in half.
  * 
  * Second, by saving a copy of the current states' input parameters, we can determine
- * which of the FuelBed-FuelIgnition-FireBehavior sequence update() methods must be
- * invoked when a new set of inputs is processed.
+ * which of the FuelBed-FuelIgnition-FireBehavior submodules must be updated when a new
+ * set of inputs is received.  For example:
+ * - FuelBed.update() only needs to be invoked by 17 of the fuel models when just the curedHerb changes
+ * - FuelIgnition.update() only needs to be invoked by:
+ *      - 17 of the fuel models when just the moistureLiveHerb changes
+ *      - 23 of the fuel models when just the moistureLiveHerb changes
+ *      - 32 of the fuel models when just the moistureDead100h changes
+ *      - 43 of the fuel models when just the moistureDead10h changes
  */
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior } from '#lib/index.js'
 

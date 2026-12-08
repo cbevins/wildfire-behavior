@@ -27,11 +27,7 @@ const start = performance.now()
 // 1.1 - Create a catalog of the 13 Anderson and 40 Scott & Burgan surface fire behavior fuel models:
 const fuelCatalog = new FuelModelCatalog()
 
-// 1.2 - Create a canopy fuel model if crown fire behavior is needed:
-// (Same as step 3 for surface fuels, but no catalog fuel model or curing is needed.)
-const canopyFuelBed = new CanopyFuelBed()
-
-// 1.3 - Add any custom fuel models to the fuel catalog:
+// 1.2 - Add any custom fuel models to the fuel catalog:
 
 //------------------------------------------------------------------------------
 // 2 - Select a surface fuel model.
@@ -73,7 +69,6 @@ log('No-wind Spread Rate', fuelIgnition.noWindSpreadRate, 'ft/min')
 // 4.2 - Create a CanopyFuelIgnition processor for the crown fire (if needed)
 // to apply the effects of the *same* fuel moisture contents on the crown fuels:
 const canopyFuelIgnition = new CanopyFuelIgnition({
-    fuelBed: canopyFuelBed,     // type: 'CanopyFuelBed', desc: 'Reference to a CanopyFuelBed instance (from step 1.2)'
     moistureDead1h: 0.05,       // type: 'quantity', units: 'ratio', desc: 'dead 1-h time-lag fuel moisture content',
     moistureDead10h: 0.07,      // type: 'quantity', units: 'ratio', desc: 'dead 10-h time-lag fuel moisture content',
     moistureDead100h: 0.09,     // type: 'quantity', units: 'ratio', desc: 'dead 100-h time-lag fuel moisture content',
@@ -87,10 +82,13 @@ const canopyFuelIgnition = new CanopyFuelIgnition({
 // from the 20-ft wind speed and the fuel bed depth and canopy properties:
 
 // 5.1 - Determine Wind speed reduction factor (wsrf) due to canopy structure:
+let canopyHeight = 50
+let canopyBase = 10
+let canopyCover = 0.25
 const canopyWsrf = calcCanopyMidflameWsrf({
-    canopyBase: 10,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
-    canopyHeight: 50,   // type: 'quantity', units: 'ft', desc: 'canopy height'
-    canopyCover: 0.25,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
+    canopyBase,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
+    canopyHeight,   // type: 'quantity', units: 'ft', desc: 'canopy height'
+    canopyCover,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
 })
 
 // 5.2 - The wind speed reduction factor due to fuel bed is already a FuelBed property:

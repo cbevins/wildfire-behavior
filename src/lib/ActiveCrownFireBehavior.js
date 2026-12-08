@@ -9,10 +9,14 @@ export class CanopyFuelBed extends FuelBed {
     }
 }
 
-// params must have {fuelBed, moistureDead1h, etc}
 export class CanopyFuelIgnition extends FuelIgnition {
     constructor(params=null) {
-        super(params)
+        super() // create without any params so there is no update()
+        this.fuelBed = new CanopyFuelBed()
+        if (params) super.update({...params, fuelBed: this.fuelBed})
+    }
+    update(params) {
+        super.update({...params, fuelBed: this.fuelBed})
     }
 }
 
