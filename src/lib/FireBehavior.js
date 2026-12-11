@@ -43,6 +43,7 @@ export const FireBehaviorProps = [
     { key: 'xComponent', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Slope component of the fire spread rate'},
     { key: 'yComponent', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Wind component of the fire spread rate'},
     { key: 'crossSlopeWindSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire spread rate under cross-slope wind conditions'},
+    { key: 'spreadRateExceedsEffWind', type: 'boolean', init: false, desc: 'SPread rate exceeds the effective wind speed'},
 ]
 
 export class FireBehavior {
@@ -122,10 +123,11 @@ export class FireBehavior {
 
         // Fire spread rate wind coefficient (ratio).
         // Rothermel's (1972) `phiW' as per equation 47 (p 23, 26).
-        const windFactor = (midflameWindSpeed > 0) ? windK * midflameWindSpeed**windB : 0
+        const wb = (midflameWindSpeed > 0) ? midflameWindSpeed**windB : 0
+        const windFactor = windK * wb
 
         // Wind and slope contributions to the spread rate
-        const slopeRos = p1.ros * slopeFactor
+        const slopeRos = p1. ros * slopeFactor
         const windRos  = p1.ros * windFactor
         // x- and y-components of the spread rate vector
         let radians = windHeadingFromUpslope * Math.PI / 180
@@ -185,6 +187,7 @@ export class FireBehavior {
         p6.phi = p3.phi
         p6.weff = p3.weff
         if (p3.ros > p3.weff && p3.weff > 88) {
+            // console.log(`Found case 1 where spread rate (${p3.ros}) exceeds effective wind speed (${p3.weff})`)
             p6.ros = p3.weff// reduce spread rate to the effective wind speed
             p6.phi = (p1.ros > 0) ?  p6.ros / p1.ros - 1 : 0
             p6.weff = this.calcEffectiveWindSpeed(p6.phi, windB, windI)
@@ -202,6 +205,7 @@ export class FireBehavior {
         p7.weff = p5.weff
         // Apply Andrew's spread rate < wind speed assertion
         if (p5.ros > p5.weff && p5.weff > 88) {
+            // console.log(`Found case 2 where spread rate (${p5.ros}) exceeds effective wind speed (${p5.weff})`)
             p7.ros = p5.weff    // reduce spread rate to the effective wind speed
             p7.phi = (p1.ros > 0) ?  p7.ros / p1.ros - 1 : 0
             p7.weff = this.calcEffectiveWindSpeed(p7.phi, windB, windI)
@@ -248,6 +252,7 @@ export class FireBehavior {
         // following are used by WeightedFireBehavior()
         this.reactionIntensity = reactionIntensity
         this.effWindLimitExceeded = (p3.weff > p4.weff)
+        this.spreadRateExceedsEffWind = (p3.ros > p3.weff && p3.weff > 88)
         this.effWindSpeedLimit = p4.weff
         this.residenceTime = residenceTime
         this.spreadRateLimit = p4.ros

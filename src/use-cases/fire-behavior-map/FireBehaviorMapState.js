@@ -1,33 +1,30 @@
 /**
  * A **fire behavior map** is a spatially explicit map of various fire behavior
  * characteristics such as spread rate, flame length, heat per unit area,
- * direction of maximum spread, scorch height, etc.  The *FlamMap* software
- * application, for example, produces fire characteristics maps on a WIndows computer.
+ * direction of maximum spread, scorch height, etc.  It provides a *snapshot*
+ * of fire behavior at a specific point/cell given burning conditions at a
+ * specific time (or for daily, monthly, seasonal averages or several years).
+ * The *FlamMap* software application, for example, produces fire characteristics
+ * maps on a Windows computer.
  * 
  * The **FireBehaviorMapState** class is a state machine holding the FuelModel,
- * FuelBed, FuelIgnition, and FireBehavior sub-modules of all 53 'standard' fire
- * behavior fuel models (13 per Anderson and 40 per Scott & Burgan).
+ * FuelBed, FuelIgnition, FireBehavior sub-modules of all 53 'standard' fire
+ * behavior fuel models (13 per Anderson and 40 per Scott & Burgan).  (It can
+ * optionally be configured to include the the ActiveCrownFireBehavior
+ * and SurfaceSpottingDistance modules.)
  * 
  * Clients of the FireBehaviorMapState class presumably have access to spatially explicit
  * raster files of fuel model, herb curing, fuel moisture, wind speed and direction,
- * and slope steepness and aspect.  At each point or cell of the sample area,
- * the required input parameters are gathered and a corresponding set of fire behavior
- * properties is estimated, presumably for storage in a new map.
+ * and slope steepness and aspect.  At each point or cell of the sample area, the client
+ * gathers the required input parameters, submits them to the FireBehaviorMapState,
+ * and then retrieves the characteristcs of interest to produce ne map layers.
  * 
- * LANDFIRE provides a particularly convenient source of map data on fire behavior fuel
- * models, slope, aspect, and canopy features used to estimate midflame wind speed.
- * 
- * Unlike FbfmChartState, the midflame wind speed usually needs to be estimated
- * from canopy and fuel bed structure properties, introducing a new sub-module into the sequence.
- * 
- * Like the FbfmChartState class, certain optimizations are introduced to more quickly
- * handle map-based input parameters.
- * 
- * First, FireBehaviorMapState stores FuelModel->FuelBed->FuelIgnition->FireBehavior
- * submodule instances for each of the 53 standard fire behavior fuel models.
+ * Like the FbfmChartState, FireBehaviorMapState stores FuelModel->FuelBed->FuelIgnition
+ * ->FireBehavior->SurfaceSpotting->ActiveCrownFire submodule instances for each
+ * of the 53 standard fire behavior fuel models.
  * Unlike FbfmChartState which shares a single input parameter set amongst all fuel models,
  * the FireBehaviorMapState dedicates a separate input parameter cache for each fuel model.
- * This allows us to take advantage of any contagion between map cells; if current
+ * This allows it to take advantage of any contagion between map cells; if current
  * map point/cell is the same as the previous one, there is no need to re-determine its
  * fire behavior properties.
  */
@@ -41,7 +38,7 @@ const paramsTemplate = {
     moistureDead1h: 0.05, moistureDead10h: 0.07, moistureDead100h: 0.09,
     moistureLiveHerb: 0.5, moistureLiveStem: 1.5, midflameWindSpeed: 0, windBearing: 0,
     // Spatially variable parameters, possibly from a LANDFIRE multi-band geotiff
-    slopeRatio: 0, aspect: 180, canopyBase: 0, canopyHeight: 0, canopyCover: 0}
+    fuelNum: 101, slopeRatio: 0, aspect: 180, canopyBase: 0, canopyHeight: 0, canopyCover: 0}
 
 export class FireBehaviorMapState {
     constructor(addSurfaceSpotting=false, addCrownFire=false, addCrownSpotting=false) {
@@ -62,6 +59,8 @@ export class FireBehaviorMapState {
             const isBurnable = fuelCatalog.isBurnable(fuelNum)
             const isCurable = fuelCatalog.isCurable(fuelNum)
             this.fbfm[fuelNum] = {params, fuelModel, fuelBed, fuelIgnition, fireBehavior, isBurnable, isCurable}
+
+            // TO-DO test if windSpeed20ft, canopyFuelHpua, canopyHeight have changed
 
             // ActiveCrownFireBehavior.update() requires additional params:
             // - 'canopyFuelIgnition is the CanopyFuelIgnition() instance
@@ -89,6 +88,7 @@ export class FireBehaviorMapState {
         }
     }
     
+    // Returns reference to the state.fbfm
     update(params) {
         // Use the params.fuelNum to access the current cell's applicable FuelBed, FuelIgnition, FireBehavior
         const fbfm = this.fbfm[params.fuelNum]
@@ -117,9 +117,12 @@ export class FireBehaviorMapState {
             || params.slopeRatio !== fbfm.params.slopeRatio
             || params.aspect !== fbfm.params.aspect)
         
-        if (updateFuelBed) fbfm.fuelBed.update({fuelModel, ...params})
-        if (updateFuelIgnition) fbfm.fuelIgnition.update({fuelBed, ...params})
-        if (updateFireBehavior) fbfm.fireBehavior.update({fuelIgnition, ...params})
+        if (updateFuelBed)
+            fbfm.fuelBed.update({fuelModel, ...params})
+        if (updateFuelBed || updateFuelIgnition)
+            fbfm.fuelIgnition.update({fuelBed, ...params})
+        if (updateFuelBed || updateFuelIgnition || updateFireBehavior)
+            fbfm.fireBehavior.update({fuelIgnition, ...params})
         return fbfm
     }
 }

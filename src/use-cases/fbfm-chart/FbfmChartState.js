@@ -48,6 +48,7 @@ export const FbfmChartInputTemplate = {
 export class FbfmChartState {
     constructor() {
         const fuelCatalog = new FuelModelCatalog()
+        this.map = new Map()
         this.fbfm = []
         this.params = {...FbfmChartInputTemplate}
         for (let fuelKey of fuelCatalog.getNumberKeys()) {
@@ -57,7 +58,10 @@ export class FbfmChartState {
                 const fuelBed = new FuelBed({fuelModel, ...this.params})
                 const fuelIgnition = new FuelIgnition({fuelBed, ...this.params})
                 const fireBehavior = new FireBehavior({fuelIgnition, ...this.params})
-                this.fbfm.push({fuelKey, isCurable, fuelModel, fuelBed, fuelIgnition, fireBehavior, changed: true})
+                const data = {fuelKey, isCurable, fuelModel, fuelBed, fuelIgnition, fireBehavior, changed: true}
+                this.fbfm.push(data)
+                this.map.set(fuelModel.number, data)
+                this.map.set(fuelModel.code, data)
             }
         }
     }

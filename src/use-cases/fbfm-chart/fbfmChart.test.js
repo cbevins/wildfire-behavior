@@ -1,9 +1,8 @@
 import { FbfmChart } from './FbfmChart.js'
-import { FbfmChartState } from './FbfmChartState.js'
-import { bp6RosFl } from './bp6RosFl.js'
+import { bp6RosFl } from '../../tests/bp6RosFl.js'
 
 import { describe, it, expect } from 'vitest'
-import { parts, ppm, ppt } from '../../tests/assertions.js'
+import { parts, ppm } from '../../tests/assertions.js'
 expect.extend({ parts })
 
 function changeCount(results) {
@@ -180,38 +179,17 @@ describe('FbfmChart and FbfmChartState use-case', () => {
         expect(obj.gs1.changed).toBe(true)
     })
 
-    it(`results agree with BehavePlus v5 and v6 (except 4, 5, 7, 10):`, () => {
+    it(`results agree with CORRECTED BehavePlus v5 and v6:`, () => {
+        // BehavePlus v5 and v6 FBFM 2 correctly used live herb moisture,
+        // but FBFM 4, 5, 7, and 10 INCORRECTLY used live stem moisture
         const chart = new FbfmChart()
         const result = chart.update(params)
         for (let i=0; i<result.length; i++) {
             const {number, ros, flame} = result[i]
-            // BehavePlus v5 and v6 FBFM 2 correctly used live herb moisture,
-            // but FBFM 4, 5, 7, and 10 INCORRECTLY used live stem moisture
-            if (number !== 4 && number !== 5 && number !== 7 && number !== 10) {
-                // console.log('index', i, 'model', number, result[i])
-                const [bp6Number, bp6Ros, bp6Flame] = bp6RosFl[i]
-                expect(number).toBe(bp6Number)
-                expect(ros).parts(bp6Ros, ppm)
-                expect(flame).parts(bp6Flame, ppm)
-            }
-        }
-    })
-
-    it(`results agree with BehavePlus v5 & v6 correcting for 4, 5, 7, 10):`, () => {
-        const chart = new FbfmChart()
-        // BP FBFM 4, 5, 7, and 10 erroneously used live stem moisture for its live herbs
-        // So here we change herb moisture to 1.5 to match the BP live stem moisture
-        let result = chart.update({...params, moistureLiveHerb: 1.5})
-        for (let i=0; i<result.length; i++) {
-            const {number, ros, flame} = result[i]
-            // BehavePlus v5 and v6 static fuel models that use stem instead of herb moisture
-            if (number === 4 || number === 5 || number === 7 || number === 10) {
-                // console.log('index', i, 'model', number, result[i])
-                const [bp6Number, bp6Ros, bp6Flame] = bp6RosFl[i]
-                expect(number).toBe(bp6Number)
-                expect(ros).parts(bp6Ros, ppm)
-                expect(flame).parts(bp6Flame, ppm)
-            }
+            const [bp6Number, bp6Ros, bp6Flame] = bp6RosFl[i]
+            expect(number).toBe(bp6Number)
+            expect(ros).parts(bp6Ros, ppm)
+            expect(flame).parts(bp6Flame, ppm)
         }
     })
 })

@@ -1,3 +1,4 @@
+// wildfire-behavior library
 export * from './FuelModels.js'
 export * from './calcEllipseAngles.js'
 export { FireBehavior, FireBehaviorParams, FireBehaviorProps } from './FireBehavior.js'
@@ -16,3 +17,10 @@ export { SpottingSurfaceFire } from './SpottingSurfaceFire.js'
 export { SpottingTorchingTrees } from './SpottingTorchingTrees.js'
 export { SpottingBurningPile } from './SpottingBurningPile.js'
 export { PropDocs, WildfirePropDocsData } from './PropDocs.js'
+
+// use cases
+export { FbfmChart } from '../use-cases/fbfm-chart/FbfmChart.js'
+export { FbfmChartState } from '../use-cases/fbfm-chart/FbfmChartState.js'
+export { FbfmFireBehavior } from '../use-cases/fbfm-fire-behavior/FbfmFireBehavior.js'
+export { FireBehaviorMapState } from '../use-cases/fire-behavior-map/FireBehaviorMapState.js'
+export { LandfireBehaviorMapState } from '../use-cases/fire-behavior-map/LandfireBehaviorMapState.js'

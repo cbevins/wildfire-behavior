@@ -6,10 +6,10 @@
  * intensity, size, distance, and location properties estimated by each module.
  */
 
-import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize, calcMidflameWsrf } from "#lib"
+import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize } from "#lib"
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib'
 import { calcCanopyMidflameWsrf, calcCanopyFuelLoad, calcCanopyFuelHpua } from "#lib"
-import { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib'
+import { CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib'
 import { SpottingSurfaceFire, SpottingBurningPile, spottingTopography } from "#lib"
 
 import { fmt } from '../utils.js'

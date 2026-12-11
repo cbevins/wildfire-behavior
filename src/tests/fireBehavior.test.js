@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireBehaviorParams, FireBehaviorProps, PropDocs } from '#lib/index.js'
 import * as Bp from './Bp6Inputs.js'
+import { bp6RosFl } from './bp6RosFl.js'
 
 import { describe, it, expect } from 'vitest'
 import { parts, ppb, ppm } from './assertions.js'
@@ -13,6 +14,45 @@ describe('FireBehavior Class', () => {
         const fuelIgnition = new FireBehavior()
         expect(fuelIgnition.updates).toBe(0)
     })
+
+    it('produces same spread rate and flame length as CORRECTED BP6 for all fuel models:', () => {
+        const params = {
+            curedHerb: 0.778,   // equivalent to 50% live herb fuel moisture
+            moistureDead1h: 0.05,
+            moistureDead10h: 0.07,
+            moistureDead100h: 0.09,
+            moistureLiveHerb: 0.5,
+            moistureLiveStem: 1.5,
+            midflameWindSpeed: 10*88,
+            windBearing: 0,
+            slopeRatio: 0.25,
+            aspect: 180,
+            limitWindSpeedFactor: true,
+            limitSpreadRateToWindSpeed: false,
+        }
+
+        for (let [fuelNum, ros, flame, exceeded=false, rosMax=null, flameMax=null] of bp6RosFl) {
+            if (! exceeded) {
+                rosMax = ros
+                flameMax = flame
+            }
+            const fuelModel = catalog.get(fuelNum)
+            const fuelBed = new FuelBed({fuelModel, ...params})
+            const fuelIgnition = new FuelIgnition({fuelBed, ...params})
+
+            // With effective wind limit applied
+            const fireBehavior = new FireBehavior({fuelIgnition, ...params, limitWindSpeedFactor: true})
+            expect(fireBehavior.headingSpreadRate).parts(ros, ppm)
+            expect(fireBehavior.flameLength).parts(flame, ppm)
+
+            // Without effective wind limit applied
+            fireBehavior.update({fuelIgnition, ...params, limitWindSpeedFactor: false})
+            expect(fireBehavior.headingSpreadRate).parts(rosMax, ppm)
+            expect(fireBehavior.flameLength).parts(flameMax, ppm)
+        }
+
+    })
+
 
     it('Fuel Model 10 FireBehavior properties match BehavePlus v5 and v6 beta:', () => {
         const fuelModel = catalog.get(10)
