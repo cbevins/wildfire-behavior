@@ -2,6 +2,7 @@ import { FuelBed } from './FuelBed.js'
 import { FuelIgnition } from './FuelIgnition.js'
 import { FireBehavior } from './FireBehavior.js'
 import { CrownFireFuelModel } from "./FuelModels.js"
+import { WildfireBehaviorModule } from './WildfireBehaviorModule.js'
 
 export class CanopyFuelBed extends FuelBed {
     constructor() {
@@ -20,6 +21,13 @@ export class CanopyFuelIgnition extends FuelIgnition {
     }
 }
 
+export const ActiveCrownFireBehaviorParams = [
+    {key: 'canopyFuelIgnition', type: 'CanopyFuelIgnition', init: null, desc: 'Reference to a CanopyFuelIgnition'},
+    {key: 'windSpeed20ft', type: 'windSpeed', init: 0, units: 'ft/min', desc: 'Wind speed at midflame height'},
+    {key: 'surfaceFuelHpua', type: 'fireHpua', init: 0, units: 'btu/ft2', desc: 'Surface fuel heat per unit area'},
+    {key: 'canopyFuelHpua', type: 'fireHpua', init: 0, units: 'btu/ft2', desc: 'Canopy fuel heat per unit area'},
+]
+
 export const ActiveCrownFireBehaviorProps = [
         // {key: 'fireBehavior', type: 'FireBehavior', init: {}, desc: ''},
         {key: 'headingSpreadRate', type: 'fireRos', init: 0, desc: 'Active crown fire spread rate'},
@@ -33,16 +41,11 @@ export const ActiveCrownFireBehaviorProps = [
         {key: 'isWindDriven', type: '', init: 0, desc: ''},
 ]
 
-export class ActiveCrownFireBehavior {
+export class ActiveCrownFireBehavior extends WildfireBehaviorModule {
     constructor(params=null) {
-        this.#init()
+        super(ActiveCrownFireBehaviorProps, ActiveCrownFireBehaviorProps)
         this.fireBehavior = new FireBehavior()  // used only for crown fire spread rate and hpua
         if (params) this.update(params)
-    }
-
-    #init() {
-        for(let {key, init} of ActiveCrownFireBehaviorProps)
-            this[key] = init 
     }
 
     checkParams(params) {
@@ -61,6 +64,8 @@ export class ActiveCrownFireBehavior {
      *  - canopyFuelHpua: canopy fuel heat per unit area (Btu/ft2)
      */
     update(params) {
+        this.refresh()
+        
         // Either throw an error if missing parameters
         this.checkParams(params)
         // or assign defaults of zero

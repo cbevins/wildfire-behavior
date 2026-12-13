@@ -54,6 +54,9 @@ export const WildfirePropDocsData = [
     {key: 'treeHt', desc: 'tree height', type: 'quantity', units: ['ft', 'm'], dec: 2},
     {key: 'windSpeed', desc: 'windSpeed', type: 'quantity', units: ['ft/min', 'mi/h', 'm/s', 'km/h']},
 
+    {key: 'easting', desc: 'PCS easting coordinate', type: 'factor', dec: 6},
+    {key: 'northing', desc: 'PCS northing coordinate', type: 'factor', dec: 6},
+
     {key: 'array', desc: 'Array', type: 'array'},
     {key: 'map', desc: 'Map', type: 'map'},
     {key: 'object', desc: 'Object', type: 'object'},

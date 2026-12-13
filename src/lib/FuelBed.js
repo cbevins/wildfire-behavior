@@ -19,6 +19,7 @@
  * - CrownFire -> CrownFractionBurned
  * - SurfaceSpotting -> CrownSpotting -> PileSpotting
  */
+import { WildfireBehaviorModule } from './WildfireBehaviorModule.js'
 import { fraction } from './utils.js'
 
 export const FuelBedParams = [
@@ -30,8 +31,8 @@ export const FuelBedProps = [
     {key: 'fuelModel', type: 'FuelModel', init: null, desc: 'Reference to a FuelModel'},
     {key: 'depth', type: 'fuelDepth', init: 1, desc: 'Fuel bed depth', units: 'ft'},
     {key: 'deadMext', type: 'fuelMois', init: 0.15, desc: 'Dead fuel moisture content of extinctyion', units: 'fraction'},
-    {key: 'dead', type: 'FuelBedLife', init: {}, desc: 'Reference to the dead category FuelBedLife'},
-    {key: 'live', type: 'FuelBedLife', init: {}, desc: 'Reference to the live category FuelBedLife'},
+    // {key: 'dead', type: 'FuelBedLife', init: {}, desc: 'Reference to the dead category FuelBedLife'},
+    // {key: 'live', type: 'FuelBedLife', init: {}, desc: 'Reference to the live category FuelBedLife'},
     {key: 'savr', type: 'fuelSavr', init: 0, desc: 'Fuel surface area-to-volume ratio', units: 'ft2/ft3'},
     {key: 'packingRatio', type: 'ratio', init: 0, desc: 'Volume of fuel per unit volume of fuel bed', units: 'ratio'},
     {key: 'propagatingFluxRatio', type: 'fireFluxRatio', init: 0, desc: 'ratio of propagating flux to reaction intensity', units: 'fraction'},
@@ -59,6 +60,9 @@ export const FuelBedProps = [
     {key: 'moistureClasses', type: 'fuelMoisSet', init: null, desc: 'Set of all (dead and live) referenced moisture classes.'}
 ]
 
+export const FuelBedLifeParams = [
+    {key: 'fuelLife', type: 'fuelLife', init: 'dead', desc: "'dead' or 'live'"},
+]
 export const FuelBedLifeProps = [
     {key: 'fineFuelLoad', type: 'fuelLoad', init: 0, units: 'lb/ft2', desc: 'Life category fine fuel ovendry load'},
     {key: 'heatSource', type: 'fireRxInt', init: 0, units: 'btu/ft2/min', desc: 'Life category heat source contribution to the reaction intensity'},
@@ -73,7 +77,7 @@ export const FuelBedLifeProps = [
     {key: 'moistureClasses', type: 'fuelMoisSet', init: null, desc: 'Set of all moistureClasses referenced by this life category.'}
 ]
 
-export class FuelBed {
+export class FuelBed extends WildfireBehaviorModule {
     /**
      * Returns a FuelBed with any curable fuels apportioned to their respective dead and live classes.
      * @param {object} params An object with at least the following properties:
@@ -82,33 +86,17 @@ export class FuelBed {
      *  <curedOther>: any other cured fuel particle fractions required by any custom fuel models
      */
     constructor(params=null) {
-        this.updates = 0
-        if (params)
-            this.update(params)
-        else
-            this.#init()
-    }
-
-    #init() {
-        for(let {key, init} of FuelBedProps)
-            this[key] = init
+        super(FuelBedParams, FuelBedProps)
         this.moistureClasses = new Set()
         this.dead = new FuelBedLife('dead')
         this.live = new FuelBedLife('live')
-        return this
+        if (params)
+            this.update(params)
     }
 
-    /**
-     * @param {object} params An object with at least the following properties:
-     *  fuelModel: a reference to a FuelModel as returned by FuelModelCatalog::get()
-     *  curedHerb: the cured herb fraction
-     *  <curedOther>: any other cured fuel particle fractions required by a custom fuel model
-     * @returns A reference to *this* FuelBed instance
-     */
-
     update(params) {
-        this.#init()
-        this.updates++
+        this.refresh()
+        this.moistureClasses = new Set()
 
         const { fuelModel } = params
         this.fuelModel = fuelModel      // Do we really need to keep a reference to the FuelModel around?
@@ -277,22 +265,17 @@ export class FuelBed {
  * fuel bed following the weighting procedures described by Rothermel (1972)
  * in the section titled 'Formulation of Fire Spread Model'.
  */
-export class FuelBedLife {
+export class FuelBedLife extends WildfireBehaviorModule {
     constructor(category, params=null) {
-        this.updates = 0
-        this.#init()
-        if (params) this.#update(category, params)
+        super(FuelBedLifeParams, FuelBedLifeProps)
+        this.moistureClasses = new Set()
+        if (params) this.update(category, params)
     }
     
-    #init() {
-        for(let {key, init} of FuelBedLifeProps)
-            this[key] = init
+    update(category, params) {
+        this.refresh()
         this.moistureClasses = new Set()
-        return this
-    }
 
-    #update(category, params) {
-        this.updates++
         let { fuelModel } = params
         // Since fuel updates are generally processed much less frequently
         // than moisture updates, do as much computation as possible here

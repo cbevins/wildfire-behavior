@@ -11,56 +11,50 @@
  * field observation.  These inputs determine the general ellipse shape, orientation,
  * and spread rates at various angles.
  */
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
 import { toRadians } from "./utils.js"
+
+export const FireShapeParams = [
+    {key: 'headingSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Maximum fire spread rate'},
+    {key: 'headingFromNorth', type: 'compassBearing', init: 0, desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Maximum flame length'},
+    {key: 'lengthWidthRatio', type: 'fireLwr', init: 1, units: 'ratio', desc: 'Fire length-to-width ratio'},
+]
 
 export const FireShapeProps = [
     // Save whatever props are needed for use further downstream
-    {key: 'headingSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'lengthWidthRatio', type: 'lengthToWidthRatio', init: 1, desc: ''},
-    {key: 'flameLength', type: 'flameLength', init: 0, desc: ''},
-    {key: 'headingFromNorth', type: 'bearing', init: 0, desc: ''},
-    {key: 'eccentricity', type: 'eccentricity', init: 0, desc: ''},
-    {key: 'backingSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'majorExpansionRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'minorExpansionRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'fSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'hSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'gSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'latusRectumSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'effectiveWindSpeed', type: 'windSpeed', init: 0, desc: ''},
-    {key: 'firelineIntensity', type: 'firelineIntensity', init: 0, desc: ''},
-    {key: 'heatPerUnitArea', type: 'heatPerUnitArea', init: 0, desc: ''},
-    {key: 'rotationDeg', type: 'bearing', init: 0, desc: ''},
-    {key: 'rotationRad', type: 'angle', init: 0, desc: ''},
-    {key: 'rotationCos', type: 'cos', init: 0, desc: ''},
-    {key: 'rotationSin', type: 'sin', init: 0, desc: ''},
-    {key: 'rotationCosInv', type: 'cos', init: 0, desc: ''},
-    {key: 'rotationSinInv', type: 'sin', init: 0, desc: ''},
+    {key: 'headingSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Maximum fire spread rate'},
+    {key: 'headingFromNorth', type: 'compassBearing', init: 0, desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Maximum flame length'},
+    {key: 'lengthWidthRatio', type: 'fireLwr', init: 1, units: 'ratio', desc: 'Fire length-to-width ratio'},
+    {key: 'eccentricity', type: 'eccentricity', init: 0, desc: 'Fire ellipse eccentricity'},
+    {key: 'backingSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire spread rate at back of ellipse'},
+    {key: 'majorExpansionRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Ellipse major axis expansion rate'},
+    {key: 'minorExpansionRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Ellipse minor axis expansion rate'},
+    {key: 'fSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Spread rate of the major semi-axis'},
+    {key: 'hSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Spread rate of the minor semi-axis'},
+    {key: 'gSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Expansion rate between ignition point and ellipse center point'},
+    {key: 'latusRectumSpreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Ellipse exapansion rate from ignition at 90 and 270 degrees from heading direction'},
+    {key: 'effectiveWindSpeed', type: 'windSpeed', init: 0, units: 'ft/min',  desc: 'Effective (wind+slope) wind speed'},
+    {key: 'firelineIntensity', type: 'fireFli', init: 0, units: 'btu/ft/s', desc: 'Maximum fireline intensity'},
+    {key: 'heatPerUnitArea', type: 'fireHpua', init: 0, units: 'btu/ft2', desc: 'Fire heat per unit area'},
+    {key: 'rotationDeg',  type: 'compassBearing', init: 0, units: 'deg', desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'rotationRad', type: 'angle', init: 0, units: 'radians', desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'rotationCos', type: 'factor', init: 0, desc: 'Cosine of the direction of maximum fire spread rate from north'},
+    {key: 'rotationSin', type: 'factor', init: 0, desc: 'Sine of the direction of maximum fire spread rate from north'},
+    {key: 'rotationCosInv', type: 'factor', init: 0, desc: 'Inverse cosine of the direction of maximum fire spread rate from north'},
+    {key: 'rotationSinInv', type: 'factor', init: 0, desc: 'Inverse sine of the direction of maximum fire spread rate from north'},
 ]
 
-export class FireShape {
-    /**
-     * @param {object} params An object with at least the following properties:
-     * - [req] params: Reference to an object containing a 'fireBehavior' object, which must have:
-     *      - headingSpreadRate=0,
-     *      - lengthWidthRatio=1,
-     *      - headingFromNorth=0, fire direction of maximum spread (degrees clockwise from north)
-     *      - flameLength=0, flame length (ft)
-     */
+export class FireShape extends WildfireBehaviorModule{
     constructor(params=null) {
+        super(FireShapeParams, FireShapeProps)
         if (params)
             this.update(params)
-        else
-            this.#init()
     }
     
-    #init() {
-        for(let {key, init} of FireShapeProps)
-            this[key] = init
-    }
-
     update(params) {
-        this.#init()
+        this.refresh()
 
         // Get required fireBehavior input properties
         const {headingSpreadRate=0, headingFromNorth=0, lengthWidthRatio=1, flameLength=0} = params

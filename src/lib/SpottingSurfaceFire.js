@@ -1,22 +1,25 @@
 import { SpottingDistance } from "./SpottingDistance.js"
 
+export const SpottingSurfaceFireParams = [
+    {key: 'downwindCoverHt', type: 'treeHt', init: 0, units: 'ft', desc: "Downwind cover height"},
+    {key: 'downwindOpenCanopy', type: 'boolean', init: false, units: 'ft', desc: "Downwind canopy is open"},
+    {key: 'windSpeed20ft', type: 'windSpeed', init: 0, units: 'ft/min', desc: 'Wind speed at 20-ft'},
+    {key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Surface fire maximum flame length'},
+]
+
 // Calculates maximum spotting distance from a surface fire.
 export class SpottingSurfaceFire extends SpottingDistance {
-    constructor(params) {
-        super(params)
-        this.update(params)
+    constructor(params=null) {
+        super(SpottingSurfaceFireParams)
+        // Must check for params here (rather than just in super())
+        // since we have to invoke this derived update()
+        if (params)
+            this.update(params)
     }
 
-    /**
-     * 
-     * @param {object} params Object with the following properties
-     *  downwindCoverHt=0,      // Downwind tree/vegetation cover height (ft).
-     *  downwindOpenCanopy=0,   // TRUE if downwind canopy is open, FALSE if downwind canopy is closed
-     *  windSpeed20ft=0,        // Wind speed at 20 ft (ft/min).
-     *  flameLength=0           // Surface fire flame length (ft)
-    */
-    update(params={}) {
-        this.init()
+    update(params) {
+        this.refresh()
+
         const {windSpeed20ft=0, flameLength=0} = params
 
         // Determine maximum firebrand height (ft)

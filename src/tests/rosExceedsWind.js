@@ -10,7 +10,7 @@ const params = {
     moistureLiveStem: 0.01,
     midflameWindSpeed: 10*88,
     windBearing: 0,
-    slopeRatio: 0,
+    slopeRatio: installed __sveltets_2_allPropsType0,
     aspect: 180,
 }
 

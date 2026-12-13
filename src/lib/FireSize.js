@@ -1,25 +1,16 @@
-export const FireSizeProps = [
-    {key: 'headingSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'headingFromNorth', type: 'bearing', init: 0, desc: ''},
-    {key: 'flameLength', type: 'flameLength', init: 0, desc: ''},
-    {key: 'lengthWidthRatio', type: 'lengthWidthRatio', init: 1, desc: ''},
-    {key: 'eccentricity', type: 'eccentricity', init: 0, desc: ''},
-    {key: 'backingSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'majorExpansionRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'minorExpansionRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'fSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'hSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'gSpreadRate', type: 'spreadRate', init: 0, desc: ''},
-    {key: 'latusRectumSpreadRate', type: '', init: 0, desc: ''},
-    {key: 'effectiveWindSpeed', type: '', init: 0, desc: ''},
-    {key: 'firelineIntensity', type: 'firelineIntensity', init: 0, desc: ''},
-    {key: 'heatPerUnitArea', type: 'heatPerUnitArea', init: 0, desc: ''},
-    {key: 'rotationDeg', type: 'bearing', init: 0, desc: 'Ellipse rotation degrees counter-clockwise from x-axis'},
-    {key: 'rotationRad', type: 'angle', init: 0, desc: ''},
-    {key: 'rotationCos', type: 'cos', init: 0, desc: ''},
-    {key: 'rotationSin', type: 'sin', init: 0, desc: ''},
-    {key: 'rotationCosInv', type: 'cos', init: 0, desc: ''},
-    {key: 'rotationSinInv', type: 'sin', init: 0, desc: ''},
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
+import { FireEllipseProps } from './FireEllipse.js'
+
+export const FireSizeParams = [
+    {key: 'fireEllipse', type: 'FireEllipse', init: null, desc: 'Reference to a FireEllipse'},
+    {key: 'elapsedTime', type: 'fireTime'},
+    {key: 'ignEast', type: 'easting', init: 0, desc: 'Fire ellipse ignition point easting'},
+    {key: 'ignNorth', type: 'northing', init: 0, desc: 'Fire ellipse ignition point northing'},
+    {key: 'ignX', type: 'easting', init: 0, desc: 'Fire ellipse ignition point local x-coordinate'},
+    {key: 'ignY', type: 'northing', init: 0, desc: 'Fire ellipse ignition point local y-coordinate'},
+]
+
+export const FireSizeProps = [...FireEllipseProps,
     {key: 'headingDistance', type: 'fireDistance', init: 0, desc: ''},
     {key: 'backingDistance', type: 'fireDistance', init: 0, desc: ''},
     {key: 'elapsedTime', type: 'fireTime', init: 0, desc: ''},
@@ -42,31 +33,15 @@ export const FireSizeProps = [
     {key: 'centerN', type: 'northing', init: 0, desc: ''},
 ]
 
-export class FireSize {
-    /**
-     * @param {object} params An object with at least the following properties:
-     * - [req] fireShape: Reference to an object created by new FireShape(params) or fireShape.update(params)
-     *      or having ALL its properties
-     * - [opt] elapsedTime=0, elapsed time since ignition (min),
-     * - [opt] ignEast=0, ignition point easting in the projected coordinate system
-     * - [opt] ignNorth=0, ignition point northing in the projected coordinate system
-     * - [opt] ignX=0, ignition point x coordinate in fire ellipse's local coordinate system (no need to change this)
-     * - [opt] ignY=0, ignition point y coordinate in fire ellipse's local coordinate system (no need to change this)
-     */
+export class FireSize extends WildfireBehaviorModule{
     constructor(params=null) {
+        super(FireSizeParams, FireSizeProps)
         if (params)
             this.update(params)
-        else
-            this.#init()
     }
     
-    #init() {
-        for(let {key, init} of FireSizeProps)
-            this[key] = init
-    }
-
     update(params) {
-        this.#init()
+        this.refresh()
         // Get required inputs
         let {fireShape, elapsedTime=1, ignEast=0, ignNorth=0, ignX=0, ignY=0} = params
         if (fireShape.headingSpreadRate <= 0)

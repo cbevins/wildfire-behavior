@@ -42,7 +42,7 @@ characteristics at each map point/cell:
     - downwindCoverHt (for surface spotting distance only)
 */
 
-import { FireBehaviorMapState } from "./FireBehaviorMapState.js"
+import { FireBehaviorMapState  } from './FireBehaviorMapState.js'
 import { calcCanopyFuelHpua, calcCanopyFuelLoad, calcMidflameWsrf } from "#lib"
 
 function radians(degrees) { return (degrees * Math.PI) / 180 }

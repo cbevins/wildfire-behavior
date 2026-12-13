@@ -10,6 +10,7 @@
  * A FuelIgnition instance may be reused for different FuelBed and moisture conditions
  * via its update() method.
  */
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
 import { fraction } from './utils.js'
 
 export const FuelIgnitionParams = [
@@ -33,24 +34,15 @@ export const FuelIgnitionProps = [
     {key: 'live', type: 'object', init: {}, desc: 'Live Category {moisture, heatPreIgn, waterLoad, fineFuelMoisture}'},
 ]
 
-export class FuelIgnition {
+export class FuelIgnition extends WildfireBehaviorModule {
     constructor(params=null) {
-        this.updates = 0
+        super(FuelIgnitionParams, FuelIgnitionProps)
         if (params)
             this.update(params)
-        else
-            this.#init()
-    }
-
-    #init() {
-        for(let {key, init} of FuelIgnitionProps)
-            this[key] = init
-        return this
     }
 
     update(params) {
-        this.#init()
-        this.updates++
+        this.refresh()
 
         const { fuelBed } = params
         this.fuelBed = fuelBed      // do we really need to keep a reference around?

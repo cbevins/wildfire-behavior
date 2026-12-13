@@ -1,3 +1,5 @@
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
+
 export const SpottingDistanceProps = [
     // Initialize return values
     {key: 'firebrandHt', type: 'ft', init:0, desc: 'Set by derived class, if relevant'},
@@ -16,17 +18,13 @@ export const SpotSourceLocations = {
     ridgeTop:           { factor: 3, label: 'Ridge Top' }
 }
 
-export class SpottingDistance {
-    constructor() {
-        this.init()
+export class SpottingDistance extends WildfireBehaviorModule{
+    constructor(someParams, params=null) {
+        super(someParams, SpottingDistanceProps)
+        if (params)
+            this.updateLevelDistance(params)
     }
     
-    init() {
-        for(let {key, init} of SpottingDistanceProps) {
-            this[key] = init
-        }
-    }
-
     updateLevelDistance(params) {
         const {downwindCoverHt=0, downwindOpenCanopy=0, windSpeed20ft=0} = params
         // Minimum valid cover ht used in calculation of flat terrain spotting distance

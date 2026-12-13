@@ -11,16 +11,19 @@ export { FuelIgnition, FuelIgnitionParams, FuelIgnitionProps } from './FuelIgnit
 export { FuelModelCatalog } from './FuelModelCatalog.js'
 export { CanopyFuelBed, CanopyFuelIgnition, ActiveCrownFireBehavior } from './ActiveCrownFireBehavior.js'
 export { calcMidflameWsrf, calcCanopyMidflameWsrf, calcFuelBedMidflameWsrf } from './calcMidflameWsrf.js'
+export { MidflameFromInput, MidflameFromWsrf, MidflameFromFuelCanopy} from './MidflameWindSpeed.js'
 export { calcCanopyFuelHpua, calcCanopyFuelLoad} from './calcParams.js'
 export { SpottingDistance, spottingTopography } from './SpottingDistance.js'
 export { SpottingSurfaceFire } from './SpottingSurfaceFire.js'
 export { SpottingTorchingTrees } from './SpottingTorchingTrees.js'
 export { SpottingBurningPile } from './SpottingBurningPile.js'
 export { PropDocs, WildfirePropDocsData } from './PropDocs.js'
+export { WildfireBehaviorModule } from './WildfireBehaviorModule.js'
 
 // use cases
 export { FbfmChart } from '../use-cases/fbfm-chart/FbfmChart.js'
 export { FbfmChartState } from '../use-cases/fbfm-chart/FbfmChartState.js'
-export { FbfmFireBehavior } from '../use-cases/fbfm-fire-behavior/FbfmFireBehavior.js'
 export { FireBehaviorMapState } from '../use-cases/fire-behavior-map/FireBehaviorMapState.js'
-export { LandfireBehaviorMapState } from '../use-cases/fire-behavior-map/LandfireBehaviorMapState.js'
+// export { WildfireState } from '../use-cases/wildfire-state/WildfireState.js'
+// The following causes errors in tests...
+// export { LandfireBehaviorMapState } from '../use-cases/fire-behavior-map/LandfireBehaviorMapState.js'

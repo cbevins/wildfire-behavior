@@ -4,6 +4,7 @@
  * A FireBehavior instance may be reused for different FuelBed, FuelIgnition, or wind-slope
  * parameters via its update() method.
  */
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
 import { getScorchHeight } from './utils.js'
 
 export const FireBehaviorParams = [
@@ -22,7 +23,7 @@ export const FireBehaviorProps = [
     {key: 'effWindFactor', type: 'factor', init: 0, units: 'factor', desc: 'Effective (wind+slope) wind speed factor'},
     {key: 'effWindSpeed', type: 'windSpeed', init: 0, units: 'ft/min',  desc: 'Effective (wind+slope) wind speed'},
     {key: 'headingFromUpslope', type: 'bearing', init: 0, units: 'deg',  desc: 'Direction of maximum fire spread rate from upslope'},
-    {key: 'headingFromNorth', type: 'compassBearing', init: 0, desc: 'Direction of maximum fire spread rate from north'},
+    {key: 'headingFromNorth', type: 'compassBearing', init: 0, units: 'deg', desc: 'Direction of maximum fire spread rate from north'},
     {key: 'heatPerUnitArea', type: 'fireHpua', init: 0, units: 'btu/ft2', desc: 'Fire heat per unit area'},
     {key: 'firelineIntensity', type: 'fireFli', init: 0, units: 'btu/ft/s', desc: 'Maximum fireline intensity'},
     {key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Maximum flame length'},
@@ -46,7 +47,7 @@ export const FireBehaviorProps = [
     { key: 'spreadRateExceedsEffWind', type: 'boolean', init: false, desc: 'SPread rate exceeds the effective wind speed'},
 ]
 
-export class FireBehavior {
+export class FireBehavior extends WildfireBehaviorModule {
     /**
      * @param {object} params An object with at least the following properties:
      * - [req] fuelIgnition: Reference to an object created by new FuelIgnition(params) or fuelIgnition.update(params)
@@ -62,21 +63,13 @@ export class FireBehavior {
      * - [opt] limitSpreadRateToWindSpeed=true
      */
     constructor(params=null) {
-        this.updates = 0
+        super(FireBehaviorParams, FireBehaviorProps)
         if (params)
             this.update(params)
-        else
-            this.#init()
-    }
-
-    #init() {
-        for(let {key, init} of FireBehaviorProps)
-            this[key] = init
     }
 
     update(params) {
-        this.#init()
-        this.updates++
+        this.refresh()
 
         // Get required wind and slope parameters and the computation options
         let {fuelIgnition, midflameWindSpeed=0, windBearing=0, slopeRatio=0, aspect=180,
