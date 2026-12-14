@@ -8,7 +8,7 @@ expect.extend({ parts })
  * 
  * The sample output diplays some of the more interesting fire behavior spread rate,
  * intensity, size, distance, and location properties estimated by each module.
- */
+ */2
 
 import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize } from "#lib"
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib'
