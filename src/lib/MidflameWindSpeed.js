@@ -99,9 +99,9 @@ export class MidflameFromFuelCanopy extends WildfireBehaviorModule {
         if (canopyFill < 0.05)
             return this
 
-        this.canopywsrf = 0.555 / (Math.sqrt(canopyFill * canopyHeight)
+        this.canopyWsrf = 0.555 / (Math.sqrt(canopyFill * canopyHeight)
             * Math.log((20 + 0.36 * canopyHeight) / (0.13 * canopyHeight)))
-        this.wrsf = Math.min(fuelWsrf, this.canopyWsrf)
+        this.wsrf = Math.min(fuelWsrf, this.canopyWsrf)
         this.midflameWindSpeed = windSpeed20ft * this.wsrf
         return this
     }

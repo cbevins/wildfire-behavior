@@ -6,10 +6,11 @@
  * intensity, size, distance, and location properties estimated by each module.
  */
 
-import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize } from "#lib"
+import { FuelModelCatalog, FuelBed, FuelIgnition, FireBehavior, FireShape, FireSize, calcMidflameWsrf } from "#lib"
 import { FireVectorBack, FireVectorBeta, FireVectorBeta6, FireVectorHead, FireVectorPsi } from '#lib'
 import { calcCanopyMidflameWsrf, calcCanopyFuelLoad, calcCanopyFuelHpua } from "#lib"
 import { CanopyFuelIgnition, ActiveCrownFireBehavior } from '#lib'
+import { MidflameFromInput, MidflameFromWsrf, MidflameFromFuelCanopy } from "#lib"
 import { SpottingSurfaceFire, SpottingBurningPile, spottingTopography } from "#lib"
 
 import { fmt } from '../utils.js'
@@ -78,43 +79,40 @@ const canopyFuelIgnition = new CanopyFuelIgnition({
 
 //------------------------------------------------------------------------------
 // 5 - Determine the surface fuel *midflame* wind speed.
-// In the absence of field observations, midflame wind speed can be estimated
-// from the 20-ft wind speed and the fuel bed depth and canopy properties:
+const inputWindSpeed20ft = 40*88 // 40 mph in ft/min
 
-// 5.1 - Determine Wind speed reduction factor (wsrf) due to canopy structure:
-let canopyHeight = 50
-let canopyBase = 10
-let canopyCover = 0.25
-const canopyWsrf = calcCanopyMidflameWsrf({
-    canopyBase,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
-    canopyHeight,   // type: 'quantity', units: 'ft', desc: 'canopy height'
-    canopyCover,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
+// 5.1 - Midflame wind speed can be a client input
+const inputMidflameWindSpeed = 0.5 * inputWindSpeed20ft
+const midflameFromInput = new MidflameFromInput({midflameWindSpeed: inputMidflameWindSpeed})
+log('5.1 MidflameFromInput midflameWindSpeed', midflameFromInput.midflameWindSpeed, 'ft/min')
+
+// 5.2 Or Midflame wind speed can be estimated from 20-ft wind speed and
+// an input 'wind speed reduction factor'
+const inputWsrf = 0.5
+const midflameFromWsrf = new MidflameFromWsrf({
+    windSpeed20ft: inputWindSpeed20ft,
+    wsrf: inputWsrf})
+log('5.2 MidflameFromWsrf windSpeed20ft', inputWindSpeed20ft, 'ft/min')
+log('5.2 MidflameFromWsrf wsrf', inputWsrf, 'fraction')
+log('5.2 MidflameFromWsrf midflameWindSpeed', midflameFromWsrf.midflameWindSpeed, 'ft/min')
+
+// 5.3 Midflame wind speed can be estimated from 20-ft wind speed
+// and the fuel bed (depth) and canopy properties:
+const inputCanopyHeight = 50
+const inputCanopyBase = 10
+const inputCanopyCover = 0.25
+const midflameFromFuelCanopy = new MidflameFromFuelCanopy({
+    windSpeed20ft: inputWindSpeed20ft,
+    canopyBase: inputCanopyBase,
+    canopyHeight: inputCanopyHeight,
+    canopyCover: inputCanopyCover,
+    fuelWsrf: fuelBed.midflameWsrf,
 })
-
-// 5.2 - The wind speed reduction factor due to fuel bed is already a FuelBed property:
-const fuelBedWsrf = fuelBed.midflameWsrf
-
-// 5.3 - Determien the midflame wind speed reduction factor (wsrf) to apply.
-// BehavePlus uses the wrsf with the greatest reduction (i.e., the lesser value):
-let wsrf  = Math.min(canopyWsrf, fuelBedWsrf)
-
-// Alternatively, we could call the convenience function:
-// wsrf = calcMidflameWsrf({
-//     fuelBed,            // type: 'FuelBed', desc: 'Reference to the FuelBed instance from step 3'
-//     canopyBase: 10,     // type: 'quantity', units: 'ft', desc: 'canopy base height'
-//     canopyHeight: 50,   // type: 'quantity', units: 'ft', desc: 'canopy height'
-//     canopyCover: 0.25,  // type: 'quantity', units: 'fraction', desc: 'canopy spatial coverage'
-// })
-
-// 5.4 - Apply the midflame wind speed reduction factor to the 20-ft wind speed
-const windSpeed20ft = 40*88 // 40 mph in ft/min
-const midflameWindSpeed = windSpeed20ft * wsrf
-
-log('Canopy Reduction Factor', canopyWsrf, 'ratio')
-log('Fuel Bed Reduction Factor', fuelBedWsrf, 'ratio')
-log('Wind Speed Reduction Factor', wsrf, 'ratio')
-log('Wind Speed at 20-ft', windSpeed20ft, 'ft/min')
-log('Wind Speed at Midflame', midflameWindSpeed, 'ft/min')
+log('5.3 MidflameFromFuelCanopy windSpeed20ft', inputWindSpeed20ft, 'ft/min')
+log('5.3 MidflameFromFuelCanopy canopyWsrf', midflameFromFuelCanopy.canopyWsrf, 'fraction')
+log('5.3 MidflameFromFuelCanopy fuelWsrf', fuelBed.midflameWsrf, 'fraction')
+log('5.3 MidflameFromFuelCanopy wsrf', midflameFromFuelCanopy.wsrf, 'fraction')
+log('5.3 MidflameFromFuelCanopy midflameWindSpeed', midflameFromFuelCanopy.midflameWindSpeed, 'ft/min')
 
 //------------------------------------------------------------------------------
 // 6 - Apply wind and slope effects to the surface and crown ignition properties
@@ -122,8 +120,8 @@ log('Wind Speed at Midflame', midflameWindSpeed, 'ft/min')
 
 // 6.1 - Create a FireBehavior processor for the surface fire:
 const fireBehavior = new FireBehavior({
-    fuelIgnition,       // type: 'FuelIgnition', desc: 'Reference to a FuelIgnition instance (from step 4.1)'
-    midflameWindSpeed,  // type: 'quantity', units: 'ft/min', desc: 'wind speed at midflame height'
+    fuelIgnition,
+    midflameWindSpeed: midflameFromFuelCanopy.midflameWindSpeed,
     windBearing: 90,    // type: 'quantity', units: 'deg', desc: 'wind heading direction in degrees clockwise from north'
     slopeRatio: 0.25,   // type: 'quantity', units: 'ratio', desc: 'slope steepness (vertical rise / horizonatl reach)'
     aspect: 180,        // type: 'quantity', units: 'deg', desc: 'down-slope direction in degrees clockwise from north'
@@ -138,12 +136,15 @@ log('Length-to-Width Ratio', fireBehavior.lengthWidthRatio, 'ratio')
 
 // 6.2 - Create a FireBehavior processor for the crown fire (if needed):
 // 6.2.1 - Determine canopy fuel load from canopyBulkDensity and canopyLength
-const canopyLength = canopyHeight - canopyBase
-const canopyBulkDensity = 0.02  // lb/ft3
-const canopyFuelLoad = calcCanopyFuelLoad({canopyLength, canopyBulkDensity})
+const inputCanopyBulkDensity = 0.02  // lb/ft3
+const canopyFuelLoad = calcCanopyFuelLoad({
+    canopyLength: inputCanopyHeight - inputCanopyBase,
+    canopyBulkDensity: inputCanopyBulkDensity
+})
 
 // 6.2.2 - Determine canopy fuel heat per unit area from canopyFuelLoad and canopyFuelHpua
 const canopyFuelHeat = 8000     // Btu/lb
+// MAKE THIS INTO A MODULE!
 const canopyFuelHpua = calcCanopyFuelHpua({canopyFuelLoad, canopyFuelHeat})
 
 // 6.2.3 - Create an ActiveCrownFireBehavior processor to determine crown fire
@@ -151,7 +152,7 @@ const canopyFuelHpua = calcCanopyFuelHpua({canopyFuelLoad, canopyFuelHeat})
 // (Note: wind speed is *at 20-ft* and no slope steepness or aspect are required)
 const crownFire = new ActiveCrownFireBehavior({
     canopyFuelIgnition, // CanopyFuelIgnition reference from step 4.2
-    windSpeed20ft,      // type: 'quantity', units: 'ft/min', desc: 'wind speed at 20-ft'
+    windSpeed20ft: inputWindSpeed20ft,
     canopyFuelHpua,     // canopy fuel heat per unit area (Btu/ft2) (product of fuel load (lb/ft2) and fuel heat content (btu/lb))
     surfaceFuelHpua: fireBehavior.heatPerUnitArea,  // Btu/ft2
 })
@@ -218,9 +219,9 @@ logVector('Psi at 45-deg from wind', psi)
 
 // 10.1 - First determine spotting distance over flat terrain:
 const spotSurfaceFlat = new SpottingSurfaceFire({
-    downwindCoverHt: canopyHeight,  // Downwind tree/vegetation cover height (ft).
-    downwindOpenCanopy: false,      // TRUE if downwind canopy is open, FALSE if downwind canopy is closed
-    windSpeed20ft,                  // Wind speed at 20 ft (ft/min).
+    downwindCoverHt: inputCanopyHeight,
+    downwindOpenCanopy: (inputCanopyCover < 0.5),
+    windSpeed20ft: inputWindSpeed20ft,
     flameLength: fireBehavior.flameLength // Surface fire flame length (ft)
 })
 
@@ -239,9 +240,9 @@ log('Surface spotting over topography', spotSurfaceTopo, 'ft')
 
 // 10.3 - Independently, we could also determine spotting distance from an burning pile
 const spotPileFlat = new SpottingBurningPile({
-    downwindCoverHt: canopyHeight,  // Downwind tree/vegetation cover height (ft).
-    downwindOpenCanopy: false,      // TRUE if downwind canopy is open, FALSE if downwind canopy is closed
-    windSpeed20ft,                  // Wind speed at 20 ft (ft/min).
+    downwindCoverHt: inputCanopyHeight,
+    downwindOpenCanopy: (inputCanopyCover < 0.5),
+    windSpeed20ft: inputWindSpeed20ft,
     flameHt: 10,                    // Burning pile flame height (ft)
 })
 

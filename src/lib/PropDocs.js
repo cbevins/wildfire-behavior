@@ -18,11 +18,13 @@ export class PropDocs {
 }
 
 export const WildfirePropDocsData = [
+    {key: 'angle', desc: 'arc', type: 'quantity', units: ['deg', 'radians']},
     {key: 'bearing', desc: 'compass bearing (degrees clockwise from some base)', type: 'quantity', units: ['deg'], dec: 2},
     {key: 'boolean', desc: 'boolean', type: 'boolean'},
     {key: 'compassBearing', desc: 'compass bearing (degrees clockwise from north)', type: 'quantity', units: ['deg'], dec: 2},
     {key: 'factor', desc: 'unbounded dimensionless real number', type: 'quantity', units: ['dl'], dec: 4},
     {key: 'fraction', desc: 'bounded real number [0..1]', type: 'quantity', units: ['fraction', 'percent'], dec: 4},
+    {key: 'fireDist', desc: 'fire distance', type: 'quantity', units: ['ft', 'm', 'mi', 'km'], dec: 2},
     {key: 'fireFli', desc: 'fireline intensity', type: 'quantity', units: ['btu/ft/s', 'mJ/m/s'], dec: 0},
     {key: 'fireFluxRatio', desc: 'ratio of propagating flux to reaction intensity', type: 'quantity', units: ['fraction'], dec: 4},
     {key: 'fireHeading', desc: 'fire heading (deg clockwise from north)', type: 'quantity', units: ['deg', 'rad'], dec: 2},
@@ -34,6 +36,7 @@ export const WildfirePropDocsData = [
     {key: 'fireRos', desc: 'fire spread rate', type: 'quantity', units: ['ft/min', 'm/min', 'mi/h', 'km/h', 'ch/h'], dec: 2},
     {key: 'fireTime', desc: 'fire time', type: 'quantity', units: ['min', 'h', 's'], dec: 2},
     {key: 'flameLength', desc: 'flame length', type: 'quantity', units: ['ft', 'm'], dec: 2},
+    {key: 'scorchHt', desc: 'scorch height', type: 'quantity', units: ['ft', 'm'], dec: 2},
     {key: 'fuelArea', desc: 'fuel surface area', type: 'quantity', units: ['ft2', 'm2'], dec: 4},
     {key: 'fuelBulk', desc: 'fuel bed bulk density', type: 'quantity', units: ['lb/ft3', 'kg/m3'], dec: 4},
     {key: 'fuelCuring', desc: 'fuel curing fraction', type: 'quantity', units: ['fraction', 'percent'], dec: 2},

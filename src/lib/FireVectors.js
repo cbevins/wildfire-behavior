@@ -1,32 +1,39 @@
+import { WildfireBehaviorModule } from "./WildfireBehaviorModule.js"
 import { clockwiseFromHeadToBearing, clockwiseFromHeadToRotation,
     getFlameLength, getScorchHeight, toRadians } from './utils.js'
 import { calcBetaFromTheta, calcPsiFromTheta, calcThetaFromBeta } from './calcEllipseAngles.js'
 
+export const FireVectorBetaParams = [
+    {Pkey: 'fireSize', type: 'FireSize', init: null, desc: 'Reference to a FireSize insyance'},
+    {key: 'betaFromHead', type: 'angle', unit: 0, units: 'deg', desc: 'beta angle in degrees clockwise from fire head'},
+    {key: 'calcVectorFlameLength', type: 'boolean', init: true, desc: 'calculate fire vector flame length'},
+]
+
+export const FireVectorPsiParams = [
+    {Pkey: 'fireSize', type: 'FireSize', init: null, desc: 'Reference to a FireSize insyance'},
+    {key: 'psiFromHead', type: 'angle', unit: 0, units: 'deg', desc: 'psi angle in degrees clockwise from fire head'},
+    {key: 'calcVectorFlameLength', type: 'boolean', init: true, desc: 'calculate fire vector flame length'},
+]
+
 export const FireVectorProps = [
-    { key: 'angleFromHead', type: 'angle', init: 0, desc: ''},
-    { key: 'bearing', type: 'bearing', init: 0, desc: ''},
-    { key: 'ratio', type: 'ratio', init: 1, desc: ''},
-    { key: 'spreadRate', type: 'spreadRate', init: 0, desc: ''},
-    { key: 'distance', type: 'fireDistance', init: 0, desc: ''},
-    { key: 'firelineIntensity', type: 'firelineIntensity', init: 0, desc: ''},
-    { key: 'flameLength', type: 'flameLength', init: 0, desc: ''},
-    { key: 'x', type: 'easting', init: 0, desc: ''},
-    { key: 'y', type: 'northing', init: 0, desc: ''},
-    { key: 'east', type: 'easting', init: 0, desc: ''},
-    { key: 'north', type: 'northing', init: 0, desc: ''},
-    { key: 'scorchHeight', type: 'scorchHeight', init: 0, desc: ''},
+    { key: 'angleFromHead', type: 'angle', units: 'deg', init: 0, desc: 'Vector angle from fire head'},
+    { key: 'bearing', type: 'bearing', init: 0, units: 'deg', desc: 'Vector bearing degrees clockwuse from north'},
+    { key: 'ratio', type: 'fraction', init: 1, desc: 'Vector-to-head velocity ratio'},
+    { key: 'spreadRate', type: 'fireRos', init: 0, units: 'ft/min', desc: 'Fire vector spread rate'},
+    { key: 'distance', type: 'fireDist', init: 0, units: 'ft', desc: 'Fire vector spread distance'},
+    { key: 'firelineIntensity', type: 'fireFli', init: 0, units: 'btu/ft/s', desc: 'Vector fireline intensity'},
+    { key: 'flameLength', type: 'flameLength', init: 0, units: 'ft', desc: 'Fire vector flame length'},
+    { key: 'x', type: 'easting', init: 0, desc: 'Ignition point easting'},
+    { key: 'y', type: 'northing', init: 0, desc: 'Ignition point northing'},
+    { key: 'east', type: 'easting', init: 0, desc: 'Easting at head of the fire vector'},
+    { key: 'north', type: 'northing', init: 0, desc: 'Northing at head of the fire vector'},
+    { key: 'scorchHeight', type: 'scorchHt', init: 0, units: 'ft', desc: 'Fire vector scorch height'},
     // FireVectorBeta6 also adds: theta, psi, psiRos 
 ]
 
-export class FireVector {
-    constructor(params=null) {
-        if (!params) this.init()
-    }
-
-    init() {
-        for(let {key, init} of FireVectorProps)
-            this[key] = init
-        return this
+export class FireVector extends WildfireBehaviorModule{
+    constructor(someParams) {
+        super(someParams, FireVectorProps)
     }
 
     /**
@@ -59,12 +66,12 @@ export class FireVectorBeta extends FireVector {
      * - [opt] betaFromHead=0, fire vector angle in degrees clockwise from fire head
      */
     constructor(params=null) {
-        super(params)
+        super(FireVectorBetaParams)
         if(params) this.update(params)
     }
 
     update(params) {
-        this.init()
+        this.refresh()
         
         // Get required fireSize (and fireShape) input properties
         const {fireSize, betaFromHead=0, calcVectorFlameLength=true} = params
@@ -103,7 +110,8 @@ export class FireVectorBeta extends FireVector {
 
 export class FireVectorBeta6 extends FireVectorBeta {
     constructor(params=null) {
-        super(params)
+        super()
+        if(params) this.update(params)
     }
 
     update(params) {
@@ -130,7 +138,8 @@ export class FireVectorBeta6 extends FireVectorBeta {
 // Returns a FireVectorBeta where the angle from the ignition point intersects the left flank
 export class FireVectorBetaAtLeftFlank extends FireVectorBeta {
     constructor(params=null) {
-        super(params)
+        super()
+        if(params) this.update(params)
     }
     
     update(params) {
@@ -145,7 +154,8 @@ export class FireVectorBetaAtLeftFlank extends FireVectorBeta {
 // Returns a FireVectorBeta where the angle from the ignition point intersects the right flank
 export class FireVectorBetaAtRightFlank extends FireVectorBeta {
     constructor(params=null) {
-        super(params)
+        super()
+        if(params) this.update(params)
     }
     
     update(params) {
@@ -159,12 +169,12 @@ export class FireVectorBetaAtRightFlank extends FireVectorBeta {
 
 export class FireVectorPsi extends FireVector {
     constructor(params=null) {
-        super(params)
+        super(FireVectorPsiParams)
         if(params) this.update(params)
     }
 
     update(params) {
-        this.init()
+        this.refresh()
         
         // Get required fireSize (and fireShape) input properties
         const {fireSize, psiFromHead=0, calcVectorFlameLength=true} = params
@@ -200,7 +210,8 @@ export class FireVectorPsi extends FireVector {
 
 export class FireVectorBack extends FireVectorBeta {
     constructor(params=null) {
-        super(params)
+        super()
+        if(params) this.update(params)
     }
     
     update(params) {
@@ -210,7 +221,8 @@ export class FireVectorBack extends FireVectorBeta {
 
 export class FireVectorHead extends FireVectorBeta {
     constructor(params=null) {
-        super(params)
+        super()
+        if(params) this.update(params)
     }
     
     update(params) {
